@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "python3 scripts/build.py",
-    "test": "node tests/sorteio-invariantes.test.cjs && firebase emulators:exec --project demo-amigosecreto-painel --only firestore \"node tests/painel.test.cjs\""
+    "test": "node tests/sorteio-invariantes.test.cjs && firebase emulators:exec --project demo-amigosecreto-painel --only firestore,auth \"node tests/painel.test.cjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",

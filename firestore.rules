@@ -1,6 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function mine(d) { return signedIn() && d.ownerUid == request.auth.uid; }
+    function legacy(d) { return !('ownerUid' in d); }
+    function claimOnly() { return signedIn() && legacy(resource.data) && request.resource.data.ownerUid == request.auth.uid
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerUid']); }
     function idOK(id) { return id.matches('^[a-f0-9]{24}$'); }
     function keyOK(key) { return key.matches('^[A-Za-z0-9_-]{43}$'); }
     function eventPath(id) { return /databases/$(database)/documents/amigos_direto_eventos/$(id); }
@@ -13,11 +18,11 @@ service cloud.firestore {
     function managerCommit(id) {
       let path = rootPath(id);
       let next = getAfter(path).data;
-      return next.eventId == id && next.updatedAt == request.time
+      return mine(next) && next.eventId == id && next.updatedAt == request.time
         && ((!exists(path) && next.revision == 1) || (exists(path) && next.revision == get(path).data.revision + 1));
     }
     function eventDeleted(id) {
-      return exists(ownerPath(id)) && exists(oldRootPath(id)) && !existsAfter(oldRootPath(id))
+      return signedIn() && exists(ownerPath(id)) && exists(oldRootPath(id)) && mine(get(oldRootPath(id)).data) && !existsAfter(oldRootPath(id))
         && !existsAfter(ownerPath(id)) && !existsAfter(eventPath(id)) && existsAfter(idPath(id));
     }
     function validSettings(s) {
@@ -31,7 +36,7 @@ service cloud.firestore {
     }
     function validRoot(d) {
       return d.keys().hasAll(['schema','eventId','settings','status','people','restrictions','pairs','logs','revision','mutationId','mutationPersonId','mutationAction','createdAt','updatedAt','openedAt'])
-        && d.keys().hasOnly(['schema','eventId','settings','status','people','restrictions','pairs','knownTicketKeys','logs','revision','mutationId','mutationPersonId','mutationAction','createdAt','updatedAt','openedAt'])
+        && d.keys().hasOnly(['schema','ownerUid','eventId','settings','status','people','restrictions','pairs','knownTicketKeys','logs','revision','mutationId','mutationPersonId','mutationAction','createdAt','updatedAt','openedAt'])
         && d.schema == 2 && idOK(d.eventId) && validSettings(d.settings)
         && d.people is map && d.people.size() <= 100 && d.restrictions is list && d.restrictions.size() <= 2000
         && d.pairs is map && d.logs is map && d.logs.size() <= 150
@@ -44,18 +49,18 @@ service cloud.firestore {
     }
     match /amigos_direto_admin/{key} {
       allow list: if false;
-      allow get: if keyOK(key);
-      allow create: if keyOK(key) && validRoot(request.resource.data)
+      allow get: if signedIn() && keyOK(key) && (resource == null || legacy(resource.data) || mine(resource.data));
+      allow create: if keyOK(key) && mine(request.resource.data) && validRoot(request.resource.data)
         && request.resource.data.status == 'draft' && request.resource.data.people.size() == 0
         && request.resource.data.revision == 1 && request.resource.data.createdAt == request.time
         && !exists(ownerPath(request.resource.data.eventId)) && !exists(idPath(request.resource.data.eventId))
         && existsAfter(idPath(request.resource.data.eventId))
         && getAfter(ownerPath(request.resource.data.eventId)).data.adminKey == key;
-      allow update: if keyOK(key) && validRoot(request.resource.data)
+      allow update: if keyOK(key) && (claimOnly() || (mine(resource.data) && mine(request.resource.data) && validRoot(request.resource.data)
         && request.resource.data.eventId == resource.data.eventId
         && get(ownerPath(resource.data.eventId)).data.adminKey == key
-        && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.revision == resource.data.revision + 1;
-      allow delete: if keyOK(key) && get(ownerPath(resource.data.eventId)).data.adminKey == key && eventDeleted(resource.data.eventId);
+        && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.revision == resource.data.revision + 1));
+      allow delete: if mine(resource.data) && keyOK(key) && get(ownerPath(resource.data.eventId)).data.adminKey == key && eventDeleted(resource.data.eventId);
     }
     match /amigos_direto_vinculos/{id} {
       allow read, update: if false;
@@ -69,28 +74,42 @@ service cloud.firestore {
     match /amigos_direto_paineis/{key} {
       function validPanel(d) {
         return d.keys().hasAll(['schema','events','revision','createdAt','updatedAt'])
-          && d.keys().hasOnly(['schema','events','revision','createdAt','updatedAt'])
+          && d.keys().hasOnly(['schema','ownerUid','events','revision','createdAt','updatedAt']) && mine(d)
           && d.schema == 1 && d.events is map && d.events.size() <= 1000
           && d.revision is int && d.createdAt is timestamp && d.updatedAt == request.time;
       }
       allow list, delete: if false;
-      allow get: if keyOK(key);
+      allow get: if signedIn() && keyOK(key) && (resource == null || legacy(resource.data) || mine(resource.data));
       allow create: if keyOK(key) && validPanel(request.resource.data)
         && request.resource.data.revision == 1 && request.resource.data.createdAt == request.time;
-      allow update: if keyOK(key) && validPanel(request.resource.data)
-        && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.revision == resource.data.revision + 1;
+      allow update: if keyOK(key) && (claimOnly() || (mine(resource.data) && validPanel(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt && request.resource.data.revision == resource.data.revision + 1));
+    }
+    match /amigos_direto_contas/{uid} {
+      function validAccount(d) {
+        return d.keys().hasAll(['schema','ownerUid','name','email','phone','panelKey','createdAt','updatedAt'])
+          && d.keys().hasOnly(['schema','ownerUid','name','email','phone','panelKey','createdAt','updatedAt'])
+          && d.schema == 1 && d.ownerUid == uid && d.name is string && d.name.size() > 0 && d.name.size() <= 50
+          && d.email == request.auth.token.email && d.phone is string && d.phone.matches('^55[0-9]{10,11}$')
+          && keyOK(d.panelKey) && d.createdAt is timestamp && d.updatedAt == request.time;
+      }
+      allow list, delete, update: if false;
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && validAccount(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && mine(getAfter(/databases/$(database)/documents/amigos_direto_paineis/$(request.resource.data.panelKey)).data);
     }
     // Reservas imutáveis sem nomes, telefones, eventos associados ou resultados.
     match /amigos_direto_links/{key} {
       allow list, update, delete: if false;
       allow get: if key.matches('^[a-f0-9]{64}$');
-      allow create: if key.matches('^[a-f0-9]{64}$') && request.resource.data.keys().hasOnly(['schema','createdAt'])
+      allow create: if signedIn() && key.matches('^[a-f0-9]{64}$') && request.resource.data.keys().hasOnly(['schema','createdAt'])
         && request.resource.data.schema == 1 && request.resource.data.createdAt == request.time;
     }
     match /amigos_direto_ids/{id} {
       allow list, update, delete: if false;
       allow get: if idOK(id);
-      allow create: if idOK(id) && request.resource.data.keys().hasOnly(['schema','createdAt'])
+      allow create: if signedIn() && idOK(id) && request.resource.data.keys().hasOnly(['schema','createdAt'])
         && request.resource.data.schema == 1 && request.resource.data.createdAt == request.time;
     }
     match /amigos_direto_eventos/{id} {

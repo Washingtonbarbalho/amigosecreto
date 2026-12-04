@@ -40,11 +40,14 @@ function randomKey(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes
 function showBootError(message){$('bootError').textContent=message;$('bootError').hidden=false;status('Falha na conexão',true);}
 if(location.protocol==='file:')showBootError('Publique estes arquivos no GitHub Pages ou abra por um servidor local. O Firebase precisa de uma página HTTP/HTTPS; abrir o arquivo baixado diretamente não é o modo de uso.');
 
-// Acesso direto ao Firestore pelo SDK Web. Não usa Functions ou Authentication.
+// Acesso direto ao Firestore. Somente o gerenciador usa Firebase Authentication.
 const COLLECTION_ADMIN='amigos_direto_admin';
 const COLLECTION_OWNERS='amigos_direto_vinculos';
 const COLLECTION_EVENTS='amigos_direto_eventos';
 const MAX_PEOPLE=100;
+let managerIdentity=()=>null;
+function managerUid(){const uid=managerIdentity()?.uid;if(!uid)fault('unauthenticated','Entre na sua conta para gerenciar os amigos secretos.');return uid;}
+function assertOwner(data){if(data.ownerUid!==managerUid())fault('permission-denied','Este amigo secreto pertence a outra conta ou precisa ser importado pelo link antigo.');}
 function fault(code,message){const error=new Error(message);error.code='app/'+code;throw error;}
 const cleanCode=value=>typeof value==='string'?value.toUpperCase().replace(/[\s-]/g,''):'';
 const nameKey=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -116,7 +119,7 @@ function observeAdmin(key,onChange,onError){
   let current=null,closed=false,emitting=0;const subscriptions=new Map();
   async function emit(){const ticket=++emitting;if(!current||closed)return;try{const view=await adminView(current,key);if(!closed&&ticket===emitting)onChange(view);}catch(error){onError(error);}}
   const stop=onSnapshot(adminRef(key),snap=>{
-    if(snap.metadata.hasPendingWrites||!snap.exists())return;current=snap.data();
+    if(snap.metadata.hasPendingWrites||!snap.exists()||snap.data().ownerUid!==managerIdentity()?.uid)return;current=snap.data();
     const wanted=new Set(Object.values(current.people).map(p=>current.eventId+':'+p.ticketKey));
     for(const[path,unsub]of subscriptions)if(!wanted.has(path)){unsub();subscriptions.delete(path);watchedTickets.delete(path);}
     for(const p of Object.values(current.people)){
@@ -134,28 +137,61 @@ async function confirmedAdminRoot(ref,minimumRevision=0){
   if(!snapshot.exists()||snapshot.data().revision<minimumRevision)fault('unavailable','Não foi possível confirmar a atualização. Atualize o gerenciador e tente novamente.');
   return snapshot;
 }
-// Painel privado persistente, sem contas de usuário.
+// Painel privado vinculado à conta do organizador.
 const COLLECTION_PANELS='amigos_direto_paineis';
+const COLLECTION_ACCOUNTS='amigos_direto_contas';
+const accountRef=uid=>doc(db,COLLECTION_ACCOUNTS,uid);
 const COLLECTION_LINKS='amigos_direto_links';
 const COLLECTION_IDS='amigos_direto_ids';
 const panelRef=key=>doc(db,COLLECTION_PANELS,requireKey(key));
 const reservationRef=key=>doc(db,COLLECTION_LINKS,key);
 const identityRef=id=>doc(db,COLLECTION_IDS,requireEventId(id));
 function trackedKeys(root){return{...Object.fromEntries(Object.values(root.people).map(p=>[p.ticketKey,p.id])),...(root.knownTicketKeys||{})};}
-function panelPayload(old,events){return{schema:1,events,revision:(old?.revision||0)+1,createdAt:old?.createdAt||serverTimestamp(),updatedAt:serverTimestamp()};}
+function panelPayload(old,events){return{schema:1,ownerUid:managerUid(),events,revision:(old?.revision||0)+1,createdAt:old?.createdAt||serverTimestamp(),updatedAt:serverTimestamp()};}
 function panelView(data){return{revision:data?.revision||0,events:Object.entries(data?.events||{}).map(([eventId,value])=>({eventId,adminKey:value.adminKey,addedAt:iso(value.addedAt)}))};}
-async function getPanel(key){const snap=await getDocFromServer(panelRef(key));return panelView(snap.exists()?snap.data():null);}
+async function getPanel(key){managerUid();const snap=await getDocFromServer(panelRef(key));if(snap.exists())assertOwner(snap.data());return panelView(snap.exists()?snap.data():null);}
 async function attachEvent(input){
   const ref=panelRef(input.panelKey),rootRef=adminRef(input.adminKey);let added=false;
   await runTransaction(db,async tx=>{
     const[rootSnap,panelSnap]=await Promise.all([tx.get(rootRef),tx.get(ref)]);
     if(!rootSnap.exists()||rootSnap.data().eventId!==input.eventId)fault('not-found','Este amigo secreto não foi encontrado.');
+    const root=rootSnap.data();if(root.ownerUid&&root.ownerUid!==managerUid())fault('permission-denied','Este amigo secreto já pertence a outra conta.');
+    if(panelSnap.exists())assertOwner(panelSnap.data());
+    if(!root.ownerUid)tx.update(rootRef,{ownerUid:managerUid()});
     const old=panelSnap.exists()?panelSnap.data():null,events={...(old?.events||{})};
     if(!events[input.eventId]){events[input.eventId]={adminKey:input.adminKey,addedAt:serverTimestamp()};tx.set(ref,panelPayload(old,events));added=true;}
   });return{added,panel:await getPanel(input.panelKey)};
 }
 async function detachEvent(input){
   const ref=panelRef(input.panelKey);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())return;const old=snap.data(),events={...old.events};delete events[input.eventId];tx.set(ref,panelPayload(old,events));});return getPanel(input.panelKey);
+}
+async function getAccount(){const snap=await getDocFromServer(accountRef(managerUid()));return snap.exists()?snap.data():null;}
+function validateProfile(input){
+  if(!input||typeof input!=='object')fault('invalid-argument','Preencha seu nome e telefone para concluir o cadastro.');
+  const user=managerIdentity(),person=validatePerson({name:input.name,phone:input.phone,wish:''});
+  return{name:person.name,phone:person.phone,email:user.email};
+}
+async function ensureAccount(input){
+  const uid=managerUid(),ref=accountRef(uid),key=randomKey();
+  await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);if(snap.exists())return;
+    const profile=validateProfile(input);tx.set(ref,{schema:1,ownerUid:uid,...profile,panelKey:key,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    tx.set(panelRef(key),panelPayload(null,{}));
+  });return getAccount();
+}
+async function importPanel(input){
+  const source=panelRef(input.legacyPanelKey),targetKey=requireKey(input.panelKey);let entries=[];
+  if(input.legacyPanelKey===targetKey)return getPanel(targetKey);
+  await runTransaction(db,async tx=>{
+    const snap=await tx.get(source);if(!snap.exists())return;const old=snap.data();
+    if(old.ownerUid&&old.ownerUid!==managerUid())fault('permission-denied','O painel antigo já está vinculado a outra conta.');
+    if(!old.ownerUid)tx.update(source,{ownerUid:managerUid()});entries=panelView(old).events;
+  });
+  for(const access of entries){
+    try{await attachEvent({...access,panelKey:targetKey});}
+    catch(error){if(error.code!=='app/not-found')throw error;}
+  }
+  return getPanel(targetKey);
 }
 async function allocateLink(tx,eventId){
   // A reserva imutável do endereço é criada no mesmo commit que o convite.
@@ -172,10 +208,11 @@ async function createDirect(input){
   await runTransaction(db,async tx=>{
     const[rootSnap,idSnap,panelSnap]=await Promise.all([tx.get(ref),tx.get(identityRef(id)),input.panelKey?tx.get(panelRef(input.panelKey)):Promise.resolve(null)]);
     if(rootSnap.exists()){
+      assertOwner(rootSnap.data());
       if(input.panelKey){const old=panelSnap?.exists()?panelSnap.data():null,events={...(old?.events||{})};if(!events[id]){events[id]={adminKey:key,addedAt:serverTimestamp()};tx.set(panelRef(input.panelKey),panelPayload(old,events));}}return;
     }
     if(idSnap.exists())fault('failed-precondition','Este evento foi excluído. Use Criar novo amigo secreto para começar outro.');
-    const root={schema:2,eventId:id,settings:config,status:'draft',people:{},restrictions:[],pairs:{},knownTicketKeys:{},logs:{},revision:0,mutationId:'',mutationPersonId:null,mutationAction:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),openedAt:null};
+    const root={schema:2,ownerUid:managerUid(),eventId:id,settings:config,status:'draft',people:{},restrictions:[],pairs:{},knownTicketKeys:{},logs:{},revision:0,mutationId:'',mutationPersonId:null,mutationAction:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),openedAt:null};
     logAction(root,'evento_criado');tx.set(ref,root);tx.set(identityRef(id),permanentReservation());
     tx.set(doc(db,COLLECTION_OWNERS,id),{eventId:id,adminKey:key,createdAt:serverTimestamp()});tx.set(eventRef(id),publicData(root));
     if(input.panelKey){const old=panelSnap?.exists()?panelSnap.data():null,events={...(old?.events||{}),[id]:{adminKey:key,addedAt:serverTimestamp()}};tx.set(panelRef(input.panelKey),panelPayload(old,events));}created=true;
@@ -199,7 +236,7 @@ async function managerMutation(action,input){
   const key=requireKey(input.adminKey),id=requireEventId(input.eventId),ref=adminRef(key);
   const expectedRevision=await runTransaction(db,async tx=>{
     const snap=await tx.get(ref);if(!snap.exists()||snap.data().eventId!==id)fault('not-found','Amigo secreto não encontrado.');
-    const root=snap.data();if(root.status==='deleting')fault('failed-precondition','Este evento está sendo excluído. Conclua a exclusão antes de continuar.');
+    const root=snap.data();assertOwner(root);if(root.status==='deleting')fault('failed-precondition','Este evento está sendo excluído. Conclua a exclusão antes de continuar.');
     const wasOpen=root.status==='open',changes=[],reservations=[],known=trackedKeys(root);root.knownTicketKeys=known;
     // Lê todas as revelações antes de mudar a lista. A transação verifica novas
     // revelações concorrentes e as regras impedem trocar destinatários já vistos.
@@ -269,7 +306,7 @@ async function deleteEvent(input){
     const[rootSnap,panelSnap,idSnap]=await Promise.all([tx.get(ref),pRef?tx.get(pRef):Promise.resolve(null),tx.get(identityRef(id))]);
     const old=panelSnap?.exists()?panelSnap.data():null,events={...(old?.events||{})};delete events[id];
     if(!rootSnap.exists()){if(pRef&&panelSnap?.exists())tx.set(pRef,panelPayload(old,events));return;}
-    const root=rootSnap.data();if(root.eventId!==id)fault('permission-denied','Acesso inválido ao evento.');
+    const root=rootSnap.data();assertOwner(root);if(root.eventId!==id)fault('permission-denied','Acesso inválido ao evento.');
     const keys=Object.keys(trackedKeys(root));if(keys.length>400)fault('failed-precondition','Há muitos convites antigos neste evento. A exclusão precisa ser concluída pelo administrador do projeto Firebase.');
     if(!idSnap.exists())tx.set(identityRef(id),permanentReservation());
     for(const key of keys)tx.delete(ticketRef(id,key));
@@ -279,6 +316,10 @@ async function deleteEvent(input){
 
 async function directApi(action,input={}){
   try{
+    if(!['getPublic','enter','reveal'].includes(action))managerUid();
+    if(action==='getAccount')return getAccount();
+    if(action==='ensureAccount')return ensureAccount(input.profile);
+    if(action==='importPanel')return importPanel(input);
     if(action==='createEvent')return await createDirect(input);
     if(action==='getPanel')return getPanel(input.panelKey);
     if(action==='attachEvent')return attachEvent(input);
@@ -286,7 +327,7 @@ async function directApi(action,input={}){
     if(action==='deleteEvent')return deleteEvent(input);
     const id=requireEventId(input.eventId);
     if(action==='getPublic'){const snapshot=await getDocFromServer(eventRef(id));if(!snapshot.exists())fault('not-found','Evento não encontrado. Confira o link do convite.');return publicView(snapshot.data());}
-    if(action==='getAdmin'){const snapshot=await confirmedAdminRoot(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');return adminView(snapshot.data(),input.adminKey,true);}
+    if(action==='getAdmin'){const snapshot=await confirmedAdminRoot(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');assertOwner(snapshot.data());return adminView(snapshot.data(),input.adminKey,true);}
     if(action==='enter'||action==='reveal'){
       const key=await ticketId(id,input.code),ref=ticketRef(id,key);
       if(action==='enter'){

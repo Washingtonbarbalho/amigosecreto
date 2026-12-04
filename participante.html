@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#23583f"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com http://localhost:8085 http://127.0.0.1:8085; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com http://localhost:8085 http://127.0.0.1:8085 http://localhost:9099 http://127.0.0.1:9099; frame-src 'self' https://amigo-secreto-685d8.firebaseapp.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <title>Meu amigo secreto · Entre Amigos</title><style>:root{--bg:#f5f6f0;--paper:#fff;--ink:#213a30;--muted:#6a796c;--green:#23583f;--deep:#17412d;--soft:#eaf1e3;--border:#dce4d7;--red:#a53d32;--amber:#846224;--radius:19px;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6;color-scheme:light}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}input,textarea,select{width:100%;min-width:0;min-height:43px;border:1px solid var(--border);border-radius:10px;background:#fcfdf9;padding:10px 12px;color:var(--ink)}textarea{resize:vertical;min-height:75px}input:focus,select:focus,textarea:focus{outline:3px solid #c7dcb0;border-color:#719951}button:focus-visible,a:focus-visible{outline:3px solid #83a355;outline-offset:3px}input:disabled,textarea:disabled,select:disabled{background:#eff2e9;color:#7b8977}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,39px);letter-spacing:-1.3px;line-height:1.2;font-weight:700}h2{font-size:20px;letter-spacing:-.4px;line-height:1.3}h3{font-size:15px}a{color:var(--green)}[hidden]{display:none!important}.wrap{max-width:1120px;padding:0 25px;margin:auto}.header{border-bottom:1px solid var(--border);background:#fff}.header .wrap{min-height:77px;display:flex;justify-content:space-between;gap:15px;align-items:center}.brand{font-size:18px;font-weight:750;letter-spacing:-.6px;display:flex;align-items:center;gap:11px}.brand-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--green);color:#e7f3ce;font-size:23px}.top-label{font-size:12px;color:var(--muted);text-align:right}.hero{padding:32px 0 25px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:750;margin-bottom:9px}.subtitle{color:var(--muted);font-size:13px;margin-top:10px}.pill{border-radius:30px;padding:6px 11px;background:var(--soft);color:var(--green);display:inline-block;font-size:11px;font-weight:650;white-space:nowrap}.status{font-size:11px;color:var(--muted);margin-top:10px}.status.error{color:var(--red)}.grid{display:grid;grid-template-columns:325px minmax(0,1fr);gap:21px;align-items:start;margin-bottom:25px}.card{padding:23px;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 30px #24422605;min-width:0}.card+.card{margin-top:20px}.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.form{display:grid;gap:14px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:12px;font-weight:650}.optional{font-weight:400;color:var(--muted)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);padding:10px 14px;min-height:42px;line-height:1.35;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:background .15s}.btn:hover:not(:disabled){background:var(--soft)}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.primary:hover:not(:disabled){background:var(--deep)}.btn.danger{color:var(--red)}.btn.small{min-height:34px;padding:7px 10px;font-size:11px}.btn.wide{width:100%}.text-btn{background:none;border:0;color:var(--green);font-size:12px;font-weight:650;padding:7px 0}.hint{font-size:11px;color:var(--muted)}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.actions.end{justify-content:flex-end}.banner{border-radius:11px;background:var(--soft);padding:13px 15px;color:#527043;font-size:12px;margin-bottom:18px}.banner.warning{background:#faf1db;color:var(--amber)}.banner.error{background:#fceeea;color:var(--red)}.error-text{font-size:12px;color:var(--red);margin-top:12px;white-space:pre-wrap}.info-row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}.divider{height:1px;background:var(--border);margin:18px 0}.people-list{display:grid;gap:10px;margin:18px 0}.person{border:1px solid var(--border);border-radius:13px;padding:14px}.person-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.person-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}.person-meta{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:3px}.person-code{font-size:12px;font-family:ui-monospace,SFMono-Regular,monospace;color:var(--green);margin-top:7px;letter-spacing:.5px;overflow-wrap:anywhere}.person-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.person-status{font-size:10px;border-radius:20px;background:#f1f3ed;color:#778370;padding:4px 8px;white-space:nowrap}.person-status.done{background:var(--soft);color:var(--green)}.empty{border:1px dashed #cfdcc3;border-radius:12px;padding:24px 15px;text-align:center;font-size:12px;color:var(--muted)}.empty strong{display:block;font-size:14px;color:#567147;margin-bottom:4px}.people-form{padding:16px;background:#f5f8ef;border-radius:12px;border:1px solid var(--border);margin-bottom:17px}fieldset{margin:0;padding:0;border:0;min-width:0}.progress-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin:15px 0 8px}.progress-track{height:7px;border-radius:8px;background:var(--soft);overflow:hidden}.progress-fill{background:var(--green);height:100%;width:0%}.rules-form{margin-top:14px}.rules-list{display:grid;gap:7px;margin-top:12px}.rule-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f4f6ef;border-radius:9px;padding:8px 12px;font-size:11px}.rule-row span{overflow-wrap:anywhere}.check{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:12px}.check input{min-height:0;width:16px;height:16px;accent-color:var(--green)}details summary{cursor:pointer;color:var(--green);font-size:12px;font-weight:650}details .field{margin-top:13px}.log{list-style:none;margin:15px 0 0;padding:0;display:grid;gap:8px}.log li{font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px}.log strong{color:var(--ink);display:block;font-size:12px;font-weight:500}.toast{position:fixed;z-index:20;bottom:24px;left:50%;transform:translateX(-50%);max-width:min(92vw,580px);background:var(--deep);color:#fff;border-radius:13px;padding:13px 19px;box-shadow:0 10px 35px #1233;text-align:center;font-size:12px}.toast.error{background:var(--red)}.footer{text-align:center;color:#8b9685;font-size:10px;padding:12px 20px 25px}.connection-box{margin:23px 0 15px}.new-actions{display:flex;justify-content:flex-end;margin-bottom:25px}.portal-wrap{max-width:485px;padding:28px 20px;margin:0 auto}.portal.card{padding:29px}.portal-header{text-align:center}.gift-mark{height:58px;width:58px;border-radius:19px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-size:30px;margin:0 auto 20px}.portal h1{font-size:31px;letter-spacing:-1px;overflow-wrap:anywhere}.meta-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}.meta-pills .pill{font-weight:500;font-size:12px}.portal-location{color:var(--muted);font-size:12px;text-align:center;margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere}.code-input{text-align:center;font:600 16px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:1.5px;text-transform:uppercase;min-height:50px}.portal .field label{text-align:left}.welcome{font-size:20px;font-weight:650;text-align:center}.secret-box{background:#eef4e7;border-radius:17px;min-height:175px;margin:22px 0;padding:25px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}.secret-box .lock{font-size:26px}.secret-caption{font-size:12px;color:var(--muted)}.secret-name{font-size:31px;line-height:1.25;letter-spacing:-.8px;font-weight:750;overflow-wrap:anywhere;color:var(--green);width:100%}.wish{font-size:13px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;color:#5d754c;margin:14px 0}.center{text-align:center}.boot-error{margin:20px auto;max-width:700px;padding:16px 20px}.input-info{margin-top:7px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.busy{opacity:.7;pointer-events:none}.loading{color:var(--muted);font-size:13px}.recovery-link{font-size:11px;word-break:break-all}.secure-note{font-size:11px;line-height:1.7;color:var(--muted);margin-top:13px}.plain-list{padding-left:18px;font-size:12px;color:var(--muted);margin:12px 0 0}.plain-list li+li{margin-top:7px}@media(max-width:850px){.grid{grid-template-columns:285px minmax(0,1fr);gap:16px}.card{padding:19px}.wrap{padding:0 20px}}@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding-top:27px;gap:12px}.hero h1{font-size:31px}.hero .pill{white-space:normal}.header .wrap{min-height:68px}.brand{font-size:16px}.top-label{font-size:10px}.card{border-radius:16px}.pair{gap:10px}.portal-wrap{padding-top:23px}}@media(max-width:390px){.wrap{padding:0 14px}.hero{flex-direction:column}.pair{grid-template-columns:1fr}.portal-wrap{padding:18px 12px}.portal.card{padding:23px}.person-top{flex-wrap:wrap}.person-code{font-size:11px}.code-input{font-size:15px;letter-spacing:1px}.brand{font-size:15px}.top-label{max-width:90px}}@media(pointer:coarse){.btn,.text-btn{min-height:44px}input,textarea,select{font-size:16px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .dashboard{min-height:60vh}.dashboard .hero{align-items:center}.dashboard-empty{padding:70px 18px;text-align:center}.empty-symbol{width:76px;height:76px;border-radius:24px;background:var(--soft);display:grid;place-items:center;font-size:35px;margin:0 auto 20px}.event-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin:10px 0 30px}.event-card{margin:0!important;display:flex;flex-direction:column;gap:15px;box-shadow:0 8px 26px #24422606}.event-card h2{overflow-wrap:anywhere;font-size:23px}.event-card-meta{display:grid;gap:7px;color:var(--muted);font-size:12px}.event-card .card-title{margin:0;align-items:flex-start}.event-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}.event-card-actions .btn.primary{flex:1}.icon-text{border:0;background:none;font:inherit;font-size:11px;color:var(--muted);padding:6px}.panel-access{margin:30px 0;color:var(--muted);max-width:700px}.panel-access .field{margin-top:12px}.setup-card{margin-bottom:25px}.setup-card textarea{margin-top:15px;min-height:220px;font-size:11px}.modal{width:calc(100% - 32px);max-width:660px;max-height:90svh;overflow-y:auto;border:1px solid var(--border);border-radius:22px;background:var(--paper);color:var(--ink);padding:26px;box-shadow:0 25px 90px #15322430}.modal-large{max-width:800px}.modal-confirm{max-width:460px}.modal::backdrop{background:#15322470;backdrop-filter:blur(3px)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:23px}.modal-head h2{font-size:25px}.modal-close{border:0;background:var(--soft);color:var(--green);font-size:23px;line-height:1;min-width:35px;min-height:35px;border-radius:10px}.modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}.danger-fill{background:var(--red);border-color:var(--red);color:white}.danger-fill:hover:not(:disabled){background:#853229}.member-details{border-top:1px solid var(--border);padding-top:16px;margin-top:20px}.member-details .pair{margin-top:14px}.member-details summary{font-size:13px}.modal .banner{margin-bottom:17px}.event-card-number{font-size:12px;font-weight:650;color:var(--green)}.event-card-date{font-size:11px;color:var(--muted)}@media(max-width:700px){.dashboard .hero{align-items:flex-start;flex-direction:column}.dashboard .hero>.btn{width:100%}.modal{padding:21px;max-height:94svh;border-radius:18px}.modal-large{width:calc(100% - 20px)}.modal-head h2{font-size:23px}.modal-actions>.btn.primary{flex:1}.event-grid{gap:15px}.panel-access{margin-top:20px}}
+.auth-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(330px,430px);gap:70px;align-items:center;padding:64px 0}.auth-intro h1{font-size:clamp(35px,4.5vw,56px);line-height:1.1;letter-spacing:-1.8px;margin:17px 0 24px;color:var(--green)}.auth-intro p{max-width:390px;font-size:18px;line-height:1.7;color:var(--muted)}.auth-note{margin-top:30px;font-size:15px;line-height:1.6;padding:17px 20px;background:var(--soft);border-radius:15px;max-width:390px}.auth-card{padding:30px!important;margin:0!important;box-shadow:0 20px 60px #24422608}.auth-card h2{font-size:25px}.auth-card .form{margin-top:20px;gap:16px}.auth-card input,.complete-profile input{font-size:16px;min-height:47px}.auth-card label,.complete-profile label{font-size:14px}.auth-card .subtitle{font-size:15px}.auth-tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:26px;gap:22px}.auth-tabs button{background:none;border:0;font:inherit;font-size:15px;font-weight:650;color:var(--muted);padding:0 0 12px;border-bottom:3px solid transparent}.auth-tabs button[aria-selected=true]{color:var(--green);border-color:var(--green)}.auth-footnote{font-size:13px;line-height:1.7;color:var(--muted);margin:24px 0 0}.account-controls{display:flex;align-items:center;gap:12px;font-size:14px}.account-controls>span{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.complete-profile{max-width:500px;margin:50px auto}.complete-profile form{margin-top:24px}.auth-card .banner{font-size:14px;line-height:1.6;margin-top:18px}@media(max-width:760px){.auth-shell{grid-template-columns:1fr;gap:30px;padding:35px 0}.auth-intro h1{font-size:36px;margin-bottom:15px}.auth-intro h1 br{display:none}.auth-intro p{font-size:16px;max-width:none;margin-bottom:0}.auth-note{display:none}.auth-card{padding:24px!important}.account-controls{gap:8px}.account-controls>span{display:none}.account-controls .text-btn{display:none}}
+
+.auth-card .btn,.auth-card .text-btn,.complete-profile .btn{font-size:15px;min-height:46px}
 </style></head><body>
 <header class="header"><div class="wrap"><div class="brand"><span class="brand-icon" aria-hidden="true">♧</span>Entre Amigos</div><span class="top-label">Área do participante<br>Seu link, sua surpresa</span></div></header>
 <main class="portal-wrap">
@@ -66,11 +69,14 @@ function randomKey(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes
 function showBootError(message){$('bootError').textContent=message;$('bootError').hidden=false;status('Falha na conexão',true);}
 if(location.protocol==='file:')showBootError('Publique estes arquivos no GitHub Pages ou abra por um servidor local. O Firebase precisa de uma página HTTP/HTTPS; abrir o arquivo baixado diretamente não é o modo de uso.');
 
-// Acesso direto ao Firestore pelo SDK Web. Não usa Functions ou Authentication.
+// Acesso direto ao Firestore. Somente o gerenciador usa Firebase Authentication.
 const COLLECTION_ADMIN='amigos_direto_admin';
 const COLLECTION_OWNERS='amigos_direto_vinculos';
 const COLLECTION_EVENTS='amigos_direto_eventos';
 const MAX_PEOPLE=100;
+let managerIdentity=()=>null;
+function managerUid(){const uid=managerIdentity()?.uid;if(!uid)fault('unauthenticated','Entre na sua conta para gerenciar os amigos secretos.');return uid;}
+function assertOwner(data){if(data.ownerUid!==managerUid())fault('permission-denied','Este amigo secreto pertence a outra conta ou precisa ser importado pelo link antigo.');}
 function fault(code,message){const error=new Error(message);error.code='app/'+code;throw error;}
 const cleanCode=value=>typeof value==='string'?value.toUpperCase().replace(/[\s-]/g,''):'';
 const nameKey=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
@@ -142,7 +148,7 @@ function observeAdmin(key,onChange,onError){
   let current=null,closed=false,emitting=0;const subscriptions=new Map();
   async function emit(){const ticket=++emitting;if(!current||closed)return;try{const view=await adminView(current,key);if(!closed&&ticket===emitting)onChange(view);}catch(error){onError(error);}}
   const stop=onSnapshot(adminRef(key),snap=>{
-    if(snap.metadata.hasPendingWrites||!snap.exists())return;current=snap.data();
+    if(snap.metadata.hasPendingWrites||!snap.exists()||snap.data().ownerUid!==managerIdentity()?.uid)return;current=snap.data();
     const wanted=new Set(Object.values(current.people).map(p=>current.eventId+':'+p.ticketKey));
     for(const[path,unsub]of subscriptions)if(!wanted.has(path)){unsub();subscriptions.delete(path);watchedTickets.delete(path);}
     for(const p of Object.values(current.people)){
@@ -160,28 +166,61 @@ async function confirmedAdminRoot(ref,minimumRevision=0){
   if(!snapshot.exists()||snapshot.data().revision<minimumRevision)fault('unavailable','Não foi possível confirmar a atualização. Atualize o gerenciador e tente novamente.');
   return snapshot;
 }
-// Painel privado persistente, sem contas de usuário.
+// Painel privado vinculado à conta do organizador.
 const COLLECTION_PANELS='amigos_direto_paineis';
+const COLLECTION_ACCOUNTS='amigos_direto_contas';
+const accountRef=uid=>doc(db,COLLECTION_ACCOUNTS,uid);
 const COLLECTION_LINKS='amigos_direto_links';
 const COLLECTION_IDS='amigos_direto_ids';
 const panelRef=key=>doc(db,COLLECTION_PANELS,requireKey(key));
 const reservationRef=key=>doc(db,COLLECTION_LINKS,key);
 const identityRef=id=>doc(db,COLLECTION_IDS,requireEventId(id));
 function trackedKeys(root){return{...Object.fromEntries(Object.values(root.people).map(p=>[p.ticketKey,p.id])),...(root.knownTicketKeys||{})};}
-function panelPayload(old,events){return{schema:1,events,revision:(old?.revision||0)+1,createdAt:old?.createdAt||serverTimestamp(),updatedAt:serverTimestamp()};}
+function panelPayload(old,events){return{schema:1,ownerUid:managerUid(),events,revision:(old?.revision||0)+1,createdAt:old?.createdAt||serverTimestamp(),updatedAt:serverTimestamp()};}
 function panelView(data){return{revision:data?.revision||0,events:Object.entries(data?.events||{}).map(([eventId,value])=>({eventId,adminKey:value.adminKey,addedAt:iso(value.addedAt)}))};}
-async function getPanel(key){const snap=await getDocFromServer(panelRef(key));return panelView(snap.exists()?snap.data():null);}
+async function getPanel(key){managerUid();const snap=await getDocFromServer(panelRef(key));if(snap.exists())assertOwner(snap.data());return panelView(snap.exists()?snap.data():null);}
 async function attachEvent(input){
   const ref=panelRef(input.panelKey),rootRef=adminRef(input.adminKey);let added=false;
   await runTransaction(db,async tx=>{
     const[rootSnap,panelSnap]=await Promise.all([tx.get(rootRef),tx.get(ref)]);
     if(!rootSnap.exists()||rootSnap.data().eventId!==input.eventId)fault('not-found','Este amigo secreto não foi encontrado.');
+    const root=rootSnap.data();if(root.ownerUid&&root.ownerUid!==managerUid())fault('permission-denied','Este amigo secreto já pertence a outra conta.');
+    if(panelSnap.exists())assertOwner(panelSnap.data());
+    if(!root.ownerUid)tx.update(rootRef,{ownerUid:managerUid()});
     const old=panelSnap.exists()?panelSnap.data():null,events={...(old?.events||{})};
     if(!events[input.eventId]){events[input.eventId]={adminKey:input.adminKey,addedAt:serverTimestamp()};tx.set(ref,panelPayload(old,events));added=true;}
   });return{added,panel:await getPanel(input.panelKey)};
 }
 async function detachEvent(input){
   const ref=panelRef(input.panelKey);await runTransaction(db,async tx=>{const snap=await tx.get(ref);if(!snap.exists())return;const old=snap.data(),events={...old.events};delete events[input.eventId];tx.set(ref,panelPayload(old,events));});return getPanel(input.panelKey);
+}
+async function getAccount(){const snap=await getDocFromServer(accountRef(managerUid()));return snap.exists()?snap.data():null;}
+function validateProfile(input){
+  if(!input||typeof input!=='object')fault('invalid-argument','Preencha seu nome e telefone para concluir o cadastro.');
+  const user=managerIdentity(),person=validatePerson({name:input.name,phone:input.phone,wish:''});
+  return{name:person.name,phone:person.phone,email:user.email};
+}
+async function ensureAccount(input){
+  const uid=managerUid(),ref=accountRef(uid),key=randomKey();
+  await runTransaction(db,async tx=>{
+    const snap=await tx.get(ref);if(snap.exists())return;
+    const profile=validateProfile(input);tx.set(ref,{schema:1,ownerUid:uid,...profile,panelKey:key,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    tx.set(panelRef(key),panelPayload(null,{}));
+  });return getAccount();
+}
+async function importPanel(input){
+  const source=panelRef(input.legacyPanelKey),targetKey=requireKey(input.panelKey);let entries=[];
+  if(input.legacyPanelKey===targetKey)return getPanel(targetKey);
+  await runTransaction(db,async tx=>{
+    const snap=await tx.get(source);if(!snap.exists())return;const old=snap.data();
+    if(old.ownerUid&&old.ownerUid!==managerUid())fault('permission-denied','O painel antigo já está vinculado a outra conta.');
+    if(!old.ownerUid)tx.update(source,{ownerUid:managerUid()});entries=panelView(old).events;
+  });
+  for(const access of entries){
+    try{await attachEvent({...access,panelKey:targetKey});}
+    catch(error){if(error.code!=='app/not-found')throw error;}
+  }
+  return getPanel(targetKey);
 }
 async function allocateLink(tx,eventId){
   // A reserva imutável do endereço é criada no mesmo commit que o convite.
@@ -198,10 +237,11 @@ async function createDirect(input){
   await runTransaction(db,async tx=>{
     const[rootSnap,idSnap,panelSnap]=await Promise.all([tx.get(ref),tx.get(identityRef(id)),input.panelKey?tx.get(panelRef(input.panelKey)):Promise.resolve(null)]);
     if(rootSnap.exists()){
+      assertOwner(rootSnap.data());
       if(input.panelKey){const old=panelSnap?.exists()?panelSnap.data():null,events={...(old?.events||{})};if(!events[id]){events[id]={adminKey:key,addedAt:serverTimestamp()};tx.set(panelRef(input.panelKey),panelPayload(old,events));}}return;
     }
     if(idSnap.exists())fault('failed-precondition','Este evento foi excluído. Use Criar novo amigo secreto para começar outro.');
-    const root={schema:2,eventId:id,settings:config,status:'draft',people:{},restrictions:[],pairs:{},knownTicketKeys:{},logs:{},revision:0,mutationId:'',mutationPersonId:null,mutationAction:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),openedAt:null};
+    const root={schema:2,ownerUid:managerUid(),eventId:id,settings:config,status:'draft',people:{},restrictions:[],pairs:{},knownTicketKeys:{},logs:{},revision:0,mutationId:'',mutationPersonId:null,mutationAction:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),openedAt:null};
     logAction(root,'evento_criado');tx.set(ref,root);tx.set(identityRef(id),permanentReservation());
     tx.set(doc(db,COLLECTION_OWNERS,id),{eventId:id,adminKey:key,createdAt:serverTimestamp()});tx.set(eventRef(id),publicData(root));
     if(input.panelKey){const old=panelSnap?.exists()?panelSnap.data():null,events={...(old?.events||{}),[id]:{adminKey:key,addedAt:serverTimestamp()}};tx.set(panelRef(input.panelKey),panelPayload(old,events));}created=true;
@@ -225,7 +265,7 @@ async function managerMutation(action,input){
   const key=requireKey(input.adminKey),id=requireEventId(input.eventId),ref=adminRef(key);
   const expectedRevision=await runTransaction(db,async tx=>{
     const snap=await tx.get(ref);if(!snap.exists()||snap.data().eventId!==id)fault('not-found','Amigo secreto não encontrado.');
-    const root=snap.data();if(root.status==='deleting')fault('failed-precondition','Este evento está sendo excluído. Conclua a exclusão antes de continuar.');
+    const root=snap.data();assertOwner(root);if(root.status==='deleting')fault('failed-precondition','Este evento está sendo excluído. Conclua a exclusão antes de continuar.');
     const wasOpen=root.status==='open',changes=[],reservations=[],known=trackedKeys(root);root.knownTicketKeys=known;
     // Lê todas as revelações antes de mudar a lista. A transação verifica novas
     // revelações concorrentes e as regras impedem trocar destinatários já vistos.
@@ -295,7 +335,7 @@ async function deleteEvent(input){
     const[rootSnap,panelSnap,idSnap]=await Promise.all([tx.get(ref),pRef?tx.get(pRef):Promise.resolve(null),tx.get(identityRef(id))]);
     const old=panelSnap?.exists()?panelSnap.data():null,events={...(old?.events||{})};delete events[id];
     if(!rootSnap.exists()){if(pRef&&panelSnap?.exists())tx.set(pRef,panelPayload(old,events));return;}
-    const root=rootSnap.data();if(root.eventId!==id)fault('permission-denied','Acesso inválido ao evento.');
+    const root=rootSnap.data();assertOwner(root);if(root.eventId!==id)fault('permission-denied','Acesso inválido ao evento.');
     const keys=Object.keys(trackedKeys(root));if(keys.length>400)fault('failed-precondition','Há muitos convites antigos neste evento. A exclusão precisa ser concluída pelo administrador do projeto Firebase.');
     if(!idSnap.exists())tx.set(identityRef(id),permanentReservation());
     for(const key of keys)tx.delete(ticketRef(id,key));
@@ -305,6 +345,10 @@ async function deleteEvent(input){
 
 async function directApi(action,input={}){
   try{
+    if(!['getPublic','enter','reveal'].includes(action))managerUid();
+    if(action==='getAccount')return getAccount();
+    if(action==='ensureAccount')return ensureAccount(input.profile);
+    if(action==='importPanel')return importPanel(input);
     if(action==='createEvent')return await createDirect(input);
     if(action==='getPanel')return getPanel(input.panelKey);
     if(action==='attachEvent')return attachEvent(input);
@@ -312,7 +356,7 @@ async function directApi(action,input={}){
     if(action==='deleteEvent')return deleteEvent(input);
     const id=requireEventId(input.eventId);
     if(action==='getPublic'){const snapshot=await getDocFromServer(eventRef(id));if(!snapshot.exists())fault('not-found','Evento não encontrado. Confira o link do convite.');return publicView(snapshot.data());}
-    if(action==='getAdmin'){const snapshot=await confirmedAdminRoot(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');return adminView(snapshot.data(),input.adminKey,true);}
+    if(action==='getAdmin'){const snapshot=await confirmedAdminRoot(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');assertOwner(snapshot.data());return adminView(snapshot.data(),input.adminKey,true);}
     if(action==='enter'||action==='reveal'){
       const key=await ticketId(id,input.code),ref=ticketRef(id,key);
       if(action==='enter'){

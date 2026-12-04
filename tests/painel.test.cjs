@@ -4,8 +4,10 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const sdk=require('firebase/firestore');
 const apps=require('firebase/app');
+const authSdk=require('firebase/auth');
 const {initializeTestEnvironment,assertFails,assertSucceeds}=require('@firebase/rules-unit-testing');
 const {JSDOM,VirtualConsole}=require('jsdom');
+if(!process.env.FIREBASE_AUTH_EMULATOR_HOST)throw Error('Execute com os emuladores de Authentication e Firestore.');
 if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Execute por npm test; o teste deve usar somente o emulador.');
 const projectId='demo-amigosecreto-painel';
 const [host,portString]=process.env.FIRESTORE_EMULATOR_HOST.split(':');
@@ -21,13 +23,15 @@ function native(value){
 function writes(raw){return{get:ref=>raw.get(ref),set(ref,data){raw.set(ref,native(data));return this;},update(ref,data){raw.update(ref,native(data));return this;},delete(ref){raw.delete(ref);return this;},commit:()=>raw.commit()};}
 function page(file,url){
   const source=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
-  const module=source.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import[^\n]+\n/gm,'').replace('async function api(action,payload={}){return directApi(action,payload);}',`async function api(action,payload={}){try{const value=await directApi(action,payload);window.__calls.push({action,ok:true,revision:value.revision});return value;}catch(error){window.__calls.push({action,ok:false,code:error.code,message:error.message});throw error;}}`);
+  const module=source.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import[^\n]+\n/gm,'').replace('async function api(action,payload={}){return directApi(action,payload);}',`async function api(action,payload={}){try{const value=await directApi(action,payload);window.__calls.push({action,ok:true,revision:value?.revision});return value;}catch(error){window.__calls.push({action,ok:false,code:error.code,message:error.message});throw error;}}`);
   const errors=[],popups=[],clipboard=[],calls=[],codeQueue=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
-  let app,db;
+  let app,db,testAuth=null;
   const dom=new JSDOM(source,{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
     w.__calls=calls;Object.defineProperty(w,'crypto',{value:{subtle:crypto.webcrypto.subtle,getRandomValues(array){if(array.constructor.name==='Uint32Array'&&array.length===1&&codeQueue.length){array[0]=codeQueue.shift();return array;}return crypto.webcrypto.getRandomValues(array);}}});w.TextEncoder=TextEncoder;
     w.initializeApp=options=>{app=apps.initializeApp({...options,projectId},'test-page-'+(++sequence));return app;};
     w.getFirestore=value=>{db=sdk.getFirestore(value);sdk.connectFirestoreEmulator(db,host,Number(portString));return db;};
+    w.getAuth=value=>{testAuth=authSdk.getAuth(value);authSdk.connectAuthEmulator(testAuth,'http://'+process.env.FIREBASE_AUTH_EMULATOR_HOST,{disableWarnings:true});return testAuth;};
+    for(const name of ['onAuthStateChanged','createUserWithEmailAndPassword','signInWithEmailAndPassword','sendPasswordResetEmail','signOut','updateProfile','connectAuthEmulator'])w[name]=authSdk[name];w.browserSessionPersistence=authSdk.inMemoryPersistence;w.setPersistence=(auth,persistence)=>authSdk.setPersistence(auth,authSdk.inMemoryPersistence);
     for(const name of ['doc','getDocFromServer','serverTimestamp','onSnapshot','connectFirestoreEmulator'])w[name]=sdk[name];
     w.writeBatch=value=>writes(sdk.writeBatch(value));w.runTransaction=(value,fn)=>sdk.runTransaction(value,tx=>fn(writes(tx)));
     w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=function(){};
@@ -35,14 +39,21 @@ function page(file,url){
     Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async value=>{clipboard.push(value);}}});
   }});
   dom.window.eval(module+'\nwindow.__api=api;window.__pairs=drawPairs;window.__fixed=solveFixedPairs;');
-  const result={dom,w:dom.window,d:dom.window.document,db,app,errors,popups,clipboard,calls,forceCode(code){const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';codeQueue.push(...code.replace(/-/g,'').split('').map(c=>alphabet.indexOf(c)));}};pages.push(result);return result;
+  const result={dom,w:dom.window,d:dom.window.document,db,app,auth:testAuth,errors,popups,clipboard,calls,forceCode(code){const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';codeQueue.push(...code.replace(/-/g,'').split('').map(c=>alphabet.indexOf(c)));}};pages.push(result);return result;
 }
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-async function until(fn,message='interface'){for(let i=0;i<400;i++){if(fn())return;await sleep(40);}throw Error('Tempo esgotado: '+message+' '+JSON.stringify(pages.map(p=>({calls:p.calls.slice(-4),toast:p.d.getElementById('toast')?.textContent,errors:p.errors}))));}
+async function until(fn,message='interface'){for(let i=0;i<400;i++){if(fn())return;await sleep(40);}throw Error('Tempo esgotado: '+message+' '+JSON.stringify(pages.map(p=>({calls:p.calls.slice(-4),toast:p.d.getElementById('toast')?.textContent,boot:p.d.getElementById('bootError')?.textContent,authMessage:p.d.getElementById('authMessage')?.textContent,errors:p.errors}))));}
+const password='Senha-de-teste-123';
+async function register(p,email){
+  const $=id=>p.d.getElementById(id);await until(()=>!$('registerFields').disabled,'inicialização do login');$('registerTab').click();$('registerName').value='Organizador de teste';$('registerPhone').value='88999990000';$('registerEmail').value=email;$('registerPassword').value=password;$('registerForm').dispatchEvent(new p.w.Event('submit',{cancelable:true}));await until(()=>!$('managerArea').hidden&&!$('newEvent').disabled,'cadastro e perfil');
+}
+async function login(p,email,secret=password){
+  const $=id=>p.d.getElementById(id);await until(()=>!$('loginFields').disabled);$('loginTab').click();$('loginEmail').value=email;$('loginPassword').value=secret;$('loginForm').dispatchEvent(new p.w.Event('submit',{cancelable:true}));await until(()=>!$('managerArea').hidden&&!$('newEvent').disabled,'login e recuperação do painel');
+}
 const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time:'19:00',location:'Local fictício',notes:'Teste local',participantUrl:'https://exemplo.github.io/amigos/participante.html'};
 (async()=>{
   const env=await initializeTestEnvironment({projectId,firestore:{host,port:Number(portString)}});await env.clearFirestore();
-  const viewer=env.unauthenticatedContext().firestore(),controller=page('index.html','https://exemplo.github.io/amigos/index.html'),api=controller.w.__api;
+  const controller=page('index.html','https://exemplo.github.io/amigos/index.html'),api=controller.w.__api;await register(controller,'servico@example.test');const viewer=controller.db,anonymous=env.unauthenticatedContext().firestore();
   let verifiedSnapshots=0;
   async function invariant(creds){
     const root=(await sdk.getDocFromServer(sdk.doc(viewer,'amigos_direto_admin',creds.adminKey))).data(),ids=Object.keys(root.people).sort(),givers=Object.keys(root.pairs).sort(),receivers=Object.values(root.pairs).sort();
@@ -104,15 +115,25 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   await env.withSecurityRulesDisabled(async context=>{
     const db=context.firestore(),rootRef=sdk.doc(db,'amigos_direto_admin',legacyKey),root=(await sdk.getDoc(rootRef)).data(),person=root.people[legacyPerson.id],oldKey=person.ticketKey;
     const ticket=(await sdk.getDoc(sdk.doc(db,'amigos_direto_eventos',lc.eventId,'convites',oldKey))).data();
-    person.code=legacyCode.match(/.{4}/g).join('-');person.ticketKey=legacyTicketKey;delete root.knownTicketKeys;
+    person.code=legacyCode.match(/.{4}/g).join('-');person.ticketKey=legacyTicketKey;delete root.knownTicketKeys;delete root.ownerUid;
     const batch=sdk.writeBatch(db);batch.set(rootRef,root);batch.set(sdk.doc(db,'amigos_direto_eventos',lc.eventId,'convites',legacyTicketKey),ticket);batch.delete(sdk.doc(db,'amigos_direto_eventos',lc.eventId,'convites',oldKey));batch.delete(sdk.doc(db,'amigos_direto_ids',lc.eventId));for(const p of legacyGroup.people)batch.delete(sdk.doc(db,'amigos_direto_links',crypto.createHash('sha256').update(lc.eventId+':'+p.code.replace(/-/g,'')).digest('hex')));await batch.commit();
   });
+  // O painel antigo sem ownerUid também é importado, sem alterar os dados do sorteio.
+  const legacyPanelKey=crypto.randomBytes(32).toString('base64url');
+  await env.withSecurityRulesDisabled(async context=>sdk.setDoc(sdk.doc(context.firestore(),'amigos_direto_paineis',legacyPanelKey),{schema:1,events:{[lc.eventId]:{adminKey:legacyKey,addedAt:sdk.Timestamp.now()}},revision:1,createdAt:sdk.Timestamp.now(),updatedAt:sdk.Timestamp.now()}));
+  await assertFails(sdk.getDocFromServer(sdk.doc(anonymous,'amigos_direto_admin',legacyKey)));
+  await assertFails(sdk.updateDoc(sdk.doc(viewer,'amigos_direto_admin',legacyKey),{ownerUid:controller.auth.currentUser.uid,settings:{...config,name:'Não pode mudar ao importar'}}));
   const legacySeen=await api('reveal',{eventId:lc.eventId,code:legacyCode});
+  const legacyPanelPage=page('index.html','https://exemplo.github.io/amigos/index.html#painel='+legacyPanelKey);await login(legacyPanelPage,'servico@example.test');
+  await until(()=>legacyPanelPage.d.querySelectorAll('.event-card').length===1,'importação de painel antigo');
+  assert.equal((await sdk.getDocFromServer(sdk.doc(viewer,'amigos_direto_paineis',legacyPanelKey))).data().ownerUid,controller.auth.currentUser.uid);
+  assert.equal((await sdk.getDocFromServer(sdk.doc(viewer,'amigos_direto_admin',legacyKey))).data().ownerUid,controller.auth.currentUser.uid);
+  assert.equal((await api('reveal',{eventId:lc.eventId,code:legacyCode})).revealedAt,legacySeen.revealedAt);
   const legacyPage=page('index.html','https://exemplo.github.io/amigos/index.html#'+new URLSearchParams({evento:lc.eventId,chave:legacyKey}));
-  await until(()=>legacyPage.d.querySelectorAll('.event-card').length===1,'importação de evento antigo');assert(new URLSearchParams(legacyPage.w.location.hash.slice(1)).has('painel'));
+  await login(legacyPage,'servico@example.test');await until(()=>legacyPage.d.querySelectorAll('.event-card').length===1,'importação de evento antigo');assert.equal(legacyPage.w.location.hash,'');
   const legacyRotated=await api('rotateCode',{...lc,personId:legacyPerson.id}),legacyNew=legacyRotated.people.find(p=>p.id===legacyPerson.id);
   assert.equal((await api('reveal',{eventId:lc.eventId,code:legacyNew.code})).revealedAt,legacySeen.revealedAt);await assert.rejects(api('enter',{eventId:lc.eventId,code:legacyCode}));
-  await api('deleteEvent',{...lc,panelKey:new URLSearchParams(legacyPage.w.location.hash.slice(1)).get('painel')});
+  await api('deleteEvent',{...lc,panelKey:(await api('getAccount')).panelKey});
   // Limite real: regras precisam aceitar 100 tickets no mesmo commit sem exceder chamadas.
   const big=await api('createEvent',{creationKey:crypto.randomBytes(32).toString('base64url'),settings:{...config,name:'Turma de 100'}}),bc={eventId:big.event.id,adminKey:big.adminKey};
   let hundred=big.event;for(let i=0;i<100;i++)hundred=await api('addParticipant',{...bc,person:{name:'Convidado '+String(i).padStart(3,'0'),phone:'88999993333',wish:''}});
@@ -153,7 +174,7 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   }
   console.log('PASS banco: '+verifiedSnapshots+' estados conferidos, 100 resultados únicos, nenhum nome próprio/ausente, falha atômica e corridas de revelação/exclusão.');
   // Interface: tela vazia, modais, card salvo e recuperação sem armazenamento local.
-  const owner=page('index.html','https://exemplo.github.io/amigos/index.html'),$=id=>owner.d.getElementById(id);
+  const owner=page('index.html','https://exemplo.github.io/amigos/index.html'),$=id=>owner.d.getElementById(id);assert.equal($('managerArea').hidden,true);assert.equal(owner.calls.length,0);await register(owner,'interface@example.test');
   await until(()=>!$('newEvent').disabled);assert.equal(owner.d.querySelectorAll('.event-card').length,0);assert.equal($('emptyEvents').hidden,false);
   $('newEvent').click();assert.equal($('eventDialog').open,true);$('eventName').value='Família em cards';$('minimum').value='80';$('eventForm').dispatchEvent(new owner.w.Event('submit',{cancelable:true}));
   await until(()=>$('membersDialog').open&&!$('personFields').disabled,'modal de membros');assert.equal($('eventDialog').open,false);assert.equal(owner.d.querySelectorAll('.event-card').length,1);
@@ -163,8 +184,30 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   const message=new URL(owner.popups.at(-1).url).searchParams.get('text'),inviteURL=message.match(/https:\/\/\S+/)[0];assert(new URLSearchParams(new URL(inviteURL).hash.slice(1)).get('convite').length===32);
   const guest=page('participante.html',inviteURL),g=id=>guest.d.getElementById(id);await until(()=>!g('authenticated').hidden&&!g('revealButton').disabled);g('revealButton').click();await until(()=>!g('resultPanel').hidden);const recipient=g('recipientName').textContent;
   $('finishMembers').click();assert.equal($('membersDialog').open,false);const privatePanel=owner.w.location.href;
-  const restored=page('index.html',privatePanel);await until(()=>restored.d.querySelectorAll('.event-card').length===1,'cards do Firestore em outro navegador');assert(restored.d.querySelector('.event-card h2').textContent==='Família em cards');
+  const restored=page('index.html',privatePanel);assert.equal(restored.d.getElementById('managerArea').hidden,true);await login(restored,'interface@example.test');await until(()=>restored.d.querySelectorAll('.event-card').length===1,'cards do Firestore em outro navegador');assert(restored.d.querySelector('.event-card h2').textContent==='Família em cards');
   const returning=page('participante.html',inviteURL);await until(()=>!returning.d.getElementById('resultPanel').hidden);assert.equal(returning.d.getElementById('recipientName').textContent,recipient);
+  // Login protege os dados no banco, inclusive quando se conhece o antigo endereço.
+  const ownerAccount=await owner.w.__api('getAccount'),ownerPanel=await owner.w.__api('getPanel',{panelKey:ownerAccount.panelKey}),access=ownerPanel.events[0],ownerUid=owner.auth.currentUser.uid;
+  assert.equal(ownerAccount.name,'Organizador de teste');assert.equal(ownerAccount.phone,'5588999990000');assert.equal(ownerAccount.email,'interface@example.test');assert(!('password' in ownerAccount));
+  const other=page('index.html',privatePanel+'#painel='+ownerAccount.panelKey);await register(other,'outra-conta@example.test');assert.equal(other.d.querySelectorAll('.event-card').length,0);
+  const refs=db=>({root:sdk.doc(db,'amigos_direto_admin',access.adminKey),panel:sdk.doc(db,'amigos_direto_paineis',ownerAccount.panelKey),account:sdk.doc(db,'amigos_direto_contas',ownerUid)});
+  for(const db of [anonymous,other.db])for(const ref of Object.values(refs(db)))await assertFails(sdk.getDocFromServer(ref));
+  await assert.rejects(other.w.__api('getAdmin',{eventId:access.eventId,adminKey:access.adminKey}));
+  await assertFails(sdk.updateDoc(refs(other.db).root,{ownerUid:other.auth.currentUser.uid}));await assertFails(sdk.updateDoc(refs(other.db).panel,{ownerUid:other.auth.currentUser.uid}));
+  await assertFails(sdk.updateDoc(refs(owner.db).root,{ownerUid:other.auth.currentUser.uid}));await assertFails(sdk.updateDoc(refs(owner.db).account,{password:'nao-pode-gravar-senha'}));
+  await assertFails(sdk.deleteDoc(refs(other.db).root));assert.equal(guest.auth,null);assert.equal(returning.auth,null);
+  // Sair elimina os cards e os dados temporários; o convite continua público.
+  $('signOutButton').click();await until(()=>!owner.auth.currentUser&&!$('authSection').hidden&&!$('loginFields').disabled,'logout');
+  assert.equal($('managerArea').hidden,true);assert.equal($('eventsGrid').children.length,0);assert.equal($('peopleList').children.length,0);assert.equal($('lastPersonalLink').value,'');await assertFails(sdk.getDocFromServer(refs(owner.db).root));
+  assert.equal((await guest.w.__api('reveal',{eventId:access.eventId,code:new URLSearchParams(new URL(inviteURL).hash.slice(1)).get('convite')})).recipient.name,recipient);
+  // Senha incorreta não abre o painel. Recuperação usa o Authentication emulado,
+  // sem envio de e-mails reais e sem armazenar a senha no Firestore.
+  $('loginEmail').value='interface@example.test';$('loginPassword').value='Senha-incorreta';$('loginForm').dispatchEvent(new owner.w.Event('submit',{cancelable:true}));
+  await until(()=>!$('authMessage').hidden&&$('authMessage').classList.contains('error')&&!$('loginFields').disabled,'senha inválida');assert.equal(owner.auth.currentUser,null);assert.equal($('managerArea').hidden,true);
+  $('resetPassword').click();await until(()=>$('authMessage').textContent.includes('instruções para criar uma nova senha')&&!$('loginFields').disabled,'recuperação de senha');
+  const codes=await(await fetch('http://'+process.env.FIREBASE_AUTH_EMULATOR_HOST+'/emulator/v1/projects/'+projectId+'/oobCodes')).json(),reset=codes.oobCodes.find(c=>c.email==='interface@example.test'&&c.requestType==='PASSWORD_RESET');assert(reset);const replacementPassword='Nova-senha-de-teste-456';await authSdk.confirmPasswordReset(owner.auth,reset.oobCode,replacementPassword);
+  await login(owner,'interface@example.test',replacementPassword);await until(()=>owner.d.querySelectorAll('.event-card').length===1,'painel após recuperar senha');
+  console.log('PASS autenticação: cadastro/perfil, login e recuperação, isolamento por UID, bloqueio de links antigos para terceiros, logout e convites sem Authentication.');
   // Excluir pelo card pede confirmação e invalida também uma página já aberta.
   [...owner.d.querySelector('.event-card').querySelectorAll('button')].find(b=>b.textContent==='Excluir').click();assert.equal($('confirmDialog').open,true);$('confirmProceed').click();await until(()=>owner.d.querySelectorAll('.event-card').length===0,'exclusão pelo card');await until(()=>g('authenticated').hidden,'link revogado ao excluir evento');
   console.log('PASS interface: criação em modal, membros em modal, cards persistentes, WhatsApp pessoal, retorno ao resultado e exclusão com invalidação imediata.');

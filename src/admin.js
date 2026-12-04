@@ -1,17 +1,22 @@
+import {getAuth,connectAuthEmulator,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,updateProfile,setPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+const auth=getAuth(app);auth.languageCode='pt-BR';
+if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('emulador')==='1')connectAuthEmulator(auth,'http://'+location.hostname+':9099',{disableWarnings:true});
+managerIdentity=()=>auth.currentUser;
+let authBusy=false,sessionEpoch=0,registrationProfile=null;
 const PANEL_STORAGE='entre-amigos.painel-v4',LEGACY_STORAGE='entre-amigos.firestore-acesso-v2';
 const RULES_TEXT=__FIRESTORE_RULES_TEXT__;
 let panelKey='',ready=false,busy=false,event=null,adminKey='',editingEventId=null,editingPersonId=null,creationKey=null;
 let stopPanel=null,stopActive=null,pendingConfirm=null;
 const accesses=new Map(),cards=new Map(),rootStops=new Map();
-function panelLink(){const url=new URL(location.href);url.hash=new URLSearchParams({painel:panelKey}).toString();return url.href;}
-function savePanelAccess(){putLocal(PANEL_STORAGE,{key:panelKey});history.replaceState(null,'',panelLink());$('panelLink').value=panelLink();}
+function panelLink(){const url=new URL(location.href);url.hash='';return url.href;}
+function savePanelAccess(){history.replaceState(null,'',panelLink());$('panelLink').value=panelLink();}
 function cardData(value){return{id:value.id||value.eventId,settings:value.settings,status:value.status,participantCount:value.participantCount??Object.keys(value.people||{}).length,revision:value.revision||0,createdAt:iso(value.createdAt)};}
-function updateCard(value){const next=cardData(value),old=cards.get(next.id);if(!old||next.revision>=old.revision)cards.set(next.id,next);renderCards();}
+function updateCard(value){if(!ready||!auth.currentUser)return;const next=cardData(value),old=cards.get(next.id);if(!old||next.revision>=old.revision)cards.set(next.id,next);renderCards();}
 function button(text,handler,classes=''){const result=el('button','btn '+classes,text);result.type='button';result.addEventListener('click',handler);result.dataset.action='';return result;}
 function closeDialog(id){if($(id).open)$(id).close();}
 function closeMembers(){closeDialog('membersDialog');if(stopActive){stopActive();stopActive=null;}event=null;adminKey='';editingPersonId=null;$('personForm').reset();$('peopleList').replaceChildren();}
 function lockControls(){
-  $('newEvent').disabled=busy||!ready;$('eventFields').disabled=busy;$('personFields').disabled=busy;
+  $('signOutButton').disabled=busy||authBusy;$('newEvent').disabled=busy||!ready;$('eventFields').disabled=busy;$('personFields').disabled=busy;
   $('rulesFields').disabled=busy||!event||event.people.length<2;
   for(const b of document.querySelectorAll('[data-action]'))b.disabled=busy||!ready;
   if(event)for(const b of document.querySelectorAll('[data-share-link]'))b.disabled=busy||event.people.length<2;
@@ -19,7 +24,7 @@ function lockControls(){
   $('personSubmit').textContent=busy?'Salvando…':editingPersonId?'Salvar alteração':'Cadastrar participante';
 }
 async function task(operation){
-  if(busy)return false;busy=true;lockControls();
+  if(busy||!ready||!auth.currentUser)return false;busy=true;lockControls();
   try{await operation();status('Salvo no Firestore às '+new Date().toLocaleTimeString('pt-BR'));return true;}
   catch(error){toast(errorMessage(error),true);status('Não foi possível concluir',true);if(error.code==='permission-denied')$('setupPanel').hidden=false;return false;}
   finally{busy=false;lockControls();}
@@ -44,7 +49,8 @@ function renderCards(){
 function watchRoot(access){
   if(rootStops.has(access.eventId))return;
   rootStops.set(access.eventId,onSnapshot(adminRef(access.adminKey),snapshot=>{
-    if(snapshot.metadata.hasPendingWrites)return;
+    if(snapshot.metadata.hasPendingWrites||!ready||!auth.currentUser)return;
+    if(snapshot.exists()&&snapshot.data().ownerUid!==auth.currentUser.uid)return;
     if(!snapshot.exists()){
       if(snapshot.metadata.fromCache)return;cards.delete(access.eventId);if(event?.id===access.eventId)closeMembers();renderCards();
       if(accesses.has(access.eventId))api('detachEvent',{panelKey,eventId:access.eventId}).catch(()=>{});return;
@@ -57,7 +63,7 @@ function applyPanel(view){
   for(const[id,stop]of rootStops)if(!wanted.has(id)){stop();rootStops.delete(id);cards.delete(id);accesses.delete(id);}
   for(const access of view.events){accesses.set(access.eventId,access);watchRoot(access);}renderCards();
 }
-function beginPanelWatch(){if(stopPanel)stopPanel();stopPanel=onSnapshot(panelRef(panelKey),snapshot=>{if(snapshot.metadata.hasPendingWrites)return;applyPanel(panelView(snapshot.exists()?snapshot.data():null));},error=>{ready=false;$('setupPanel').hidden=false;status(errorMessage(error),true);lockControls();});}
+function beginPanelWatch(){if(stopPanel)stopPanel();stopPanel=onSnapshot(panelRef(panelKey),snapshot=>{if(snapshot.metadata.hasPendingWrites||!ready||!auth.currentUser||snapshot.exists()&&snapshot.data().ownerUid!==auth.currentUser.uid)return;applyPanel(panelView(snapshot.exists()?snapshot.data():null));},error=>{ready=false;$('setupPanel').hidden=false;status(errorMessage(error),true);lockControls();});}
 function getSettings(){return{name:$('eventName').value.trim(),minCents:Math.round(Number($('minimum').value)*100),date:$('eventDate').value,time:$('eventTime').value,location:$('eventLocation').value.trim(),notes:$('eventNotes').value.trim(),participantUrl:$('participantUrl').value.trim()};}
 function fillSettings(settings){$('eventName').value=settings.name;$('minimum').value=(settings.minCents/100).toFixed(2);$('eventDate').value=settings.date;$('eventTime').value=settings.time;$('eventLocation').value=settings.location;$('eventNotes').value=settings.notes;$('participantUrl').value=settings.participantUrl;}
 async function openEvent(id=null){
@@ -69,7 +75,7 @@ async function openEvent(id=null){
 function clearPersonForm(){editingPersonId=null;$('personForm').reset();$('personFormTitle').textContent='Adicionar participante';$('cancelEdit').hidden=true;lockControls();}
 function acceptEvent(view){if(event&&view.id===event.id&&view.revision>=event.revision){event=view;renderMembers();}updateCard(view);}
 async function openMembers(id,provided=null){
-  const access=accesses.get(id);if(!access)return;closeMembers();adminKey=access.adminKey;
+  if(!ready||!auth.currentUser)return;const access=accesses.get(id);if(!access)return;closeMembers();adminKey=access.adminKey;
   if(provided)event=provided;else{const ok=await task(async()=>{event=await api('getAdmin',{eventId:id,adminKey});});if(!ok)return;}
   clearPersonForm();renderMembers();$('membersDialog').showModal();
   stopActive=observeAdmin(adminKey,view=>{if(!event||event.id!==view.id||view.revision<event.revision)return;acceptEvent(view);},error=>status(errorMessage(error),true));
@@ -104,21 +110,64 @@ $('ruleForm').addEventListener('submit',e=>{e.preventDefault();const from=$('rul
 $('cancelEdit').addEventListener('click',clearPersonForm);$('newEvent').addEventListener('click',()=>openEvent());$('editActiveEvent').addEventListener('click',()=>{const id=event?.id;if(id){closeMembers();openEvent(id);}});$('finishMembers').addEventListener('click',()=>{if(!busy)closeMembers();});$('refreshMembers').addEventListener('click',()=>task(async()=>acceptEvent(await managerApi('getAdmin'))));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{if(busy)return;if(b.dataset.close==='membersDialog')closeMembers();else closeDialog(b.dataset.close);}));
 $('membersDialog').addEventListener('cancel',e=>{if(busy){e.preventDefault();return;}closeMembers();});$('eventDialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
-async function copyPanel(){if(await copyText(panelLink()))toast('Link privado do painel copiado. Guarde com você.');else{$('panelLink').select();toast('Copie o link exibido na seção de acesso.');}}
+async function copyPanel(){if(await copyText(panelLink()))toast('Endereço copiado. Entre com sua conta para abrir o gerenciamento.');else{$('panelLink').select();toast('Copie o endereço exibido.');}}
 $('copyPanelLink').addEventListener('click',copyPanel);$('copyPanelLinkAgain').addEventListener('click',copyPanel);
 $('copyRules').addEventListener('click',async()=>{if(await copyText(RULES_TEXT))toast('Regras copiadas. Cole e publique na aba Regras do Firestore.');else{$('rulesFallback').value=RULES_TEXT;$('rulesFallback').hidden=false;$('rulesFallback').select();}});
-$('retrySetup').addEventListener('click',()=>boot());
-async function boot(){
-  ready=false;lockControls();const hash=new URLSearchParams(location.hash.slice(1)),stored=getLocal(PANEL_STORAGE),legacy=hash.has('evento')?{eventId:hash.get('evento'),adminKey:hash.get('chave')}:getLocal(LEGACY_STORAGE);
-  if(legacy&&/^[a-f0-9]{24}$/.test(legacy.eventId||'')&&/^[A-Za-z0-9_-]{43}$/.test(legacy.adminKey||''))putLocal(LEGACY_STORAGE,legacy);
-  const fallback=new URL('gerenciador-anterior.html',location.href);if(legacy?.eventId&&legacy?.adminKey)fallback.hash=new URLSearchParams({evento:legacy.eventId,chave:legacy.adminKey}).toString();$('legacyFallback').href=fallback.href;
-  panelKey=hash.get('painel')||stored?.key||randomKey();if(!/^[A-Za-z0-9_-]{43}$/.test(panelKey)){showBootError('O link do painel está incompleto. Abra o link privado completo.');return;}savePanelAccess();
-  try{
-    status('Abrindo seu painel no Firestore…');let view=await api('getPanel',{panelKey});
-    if(legacy&&/^[a-f0-9]{24}$/.test(legacy.eventId||'')&&/^[A-Za-z0-9_-]{43}$/.test(legacy.adminKey||'')){
-      try{const result=await api('attachEvent',{panelKey,...legacy});view=result.panel;removeLocal(LEGACY_STORAGE);}catch(error){if(error.code==='permission-denied')throw error;toast('O link antigo não encontrou um evento ativo. Seus outros eventos permanecem no painel.');}
-    }
-    ready=true;$('setupPanel').hidden=true;$('bootError').hidden=true;applyPanel(view);beginPanelWatch();status('Painel salvo no Firestore.');lockControls();
-  }catch(error){status(errorMessage(error),true);$('setupPanel').hidden=error.code!=='permission-denied';if(error.code!=='permission-denied')showBootError(errorMessage(error));renderCards();}
+function authMessage(message,error=false){$('authMessage').textContent=message;$('authMessage').hidden=false;$('authMessage').classList.toggle('error',error);}
+function authError(error){
+  const messages={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/email-already-in-use':'Este e-mail já tem uma conta. Entre ou use Esqueci minha senha.','auth/invalid-email':'Confira o e-mail informado.','auth/weak-password':'Escolha uma senha com pelo menos 8 caracteres.','auth/password-does-not-meet-requirements':'A senha não atende à política configurada no Firebase. Escolha uma senha mais forte.','auth/too-many-requests':'Muitas tentativas. Aguarde um pouco e tente novamente.','auth/network-request-failed':'Confira sua conexão e tente novamente.','auth/user-disabled':'Esta conta foi desativada.','auth/operation-not-allowed':'Ative E-mail/senha no Firebase Authentication para usar o gerenciamento.','auth/configuration-not-found':'Ative o Firebase Authentication e o provedor E-mail/senha no projeto.','auth/unauthorized-domain':'Autorize washingtonbarbalho.github.io nas configurações do Firebase Authentication.'};
+  return messages[error.code]||errorMessage(error);
 }
-boot();window.addEventListener('pagehide',()=>{if(stopPanel)stopPanel();if(stopActive)stopActive();for(const stop of rootStops.values())stop();});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+function showAuthSetup(error){if(['permission-denied','auth/operation-not-allowed','auth/configuration-not-found','auth/unauthorized-domain'].includes(error.code))$('setupPanel').hidden=false;}
+function lockAuth(value){authBusy=value;for(const id of ['loginFields','registerFields','profileFields'])$(id).disabled=value;for(const id of ['loginTab','registerTab','signOutButton'])$(id).disabled=value||busy;}
+function authMode(mode,force=false){if(authBusy&&!force)return;const signup=mode==='register';$('loginForm').hidden=signup;$('registerForm').hidden=!signup;$('loginTab').setAttribute('aria-selected',String(!signup));$('registerTab').setAttribute('aria-selected',String(signup));$('authTitle').textContent=signup?'Crie sua conta':'Bem-vindo de volta';$('authSubtitle').textContent=signup?'Só precisamos de alguns dados para começar.':'Entre com seu e-mail e sua senha.';$('authMessage').hidden=true;(signup?$('registerName'):$('loginEmail')).focus();}
+$('loginTab').addEventListener('click',()=>authMode('login'));$('registerTab').addEventListener('click',()=>authMode('register'));
+function clearManager(){
+  ready=false;if(stopPanel){stopPanel();stopPanel=null;}if(stopActive){stopActive();stopActive=null;}for(const stop of rootStops.values())stop();rootStops.clear();watchedTickets.clear();accesses.clear();cards.clear();
+  for(const id of ['eventDialog','membersDialog','confirmDialog'])closeDialog(id);event=null;adminKey='';panelKey='';editingPersonId=null;pendingConfirm=null;
+  for(const id of ['membersEventName','eventState','confirmText','lastPersonalLinkLabel','revealedCount'])$(id).textContent='';$('eventsGrid').replaceChildren();$('peopleList').replaceChildren();$('auditList').replaceChildren();$('rulesList').replaceChildren();$('eventForm').reset();$('personForm').reset();$('personalLinkBox').hidden=true;$('lastPersonalLink').value='';$('whatsappFallback').hidden=true;$('whatsappFallback').href='https://wa.me/';$('managerArea').hidden=true;$('completeProfileSection').hidden=true;lockControls();
+}
+function captureLegacy(){
+  const hash=new URLSearchParams(location.hash.slice(1)),stored=getLocal(PANEL_STORAGE),individual=hash.has('evento')?{eventId:hash.get('evento'),adminKey:hash.get('chave')}:getLocal(LEGACY_STORAGE);
+  const key=hash.get('painel')||stored?.key;const result={};if(/^[A-Za-z0-9_-]{43}$/.test(key||'')){result.panelKey=key;putLocal(PANEL_STORAGE,{key});}
+  if(individual&&/^[a-f0-9]{24}$/.test(individual.eventId||'')&&/^[A-Za-z0-9_-]{43}$/.test(individual.adminKey||'')){result.individual=individual;putLocal(LEGACY_STORAGE,individual);}return result;
+}
+const legacyAccess=captureLegacy();
+async function boot(profile=null){
+  const user=auth.currentUser;if(!user)return;const epoch=++sessionEpoch;clearManager();$('bootError').hidden=true;$('authSection').hidden=true;$('accountControls').hidden=false;$('accountName').textContent=user.displayName||user.email;
+  try{
+    status('Abrindo sua conta…');let account=await api('getAccount');if(epoch!==sessionEpoch||auth.currentUser?.uid!==user.uid)return;
+    if(!account){
+      const details=profile||registrationProfile;if(!details){$('completeProfileSection').hidden=false;$('profileName').value=user.displayName||'';return;}
+      account=await api('ensureAccount',{profile:details});
+    }
+    if(epoch!==sessionEpoch||auth.currentUser?.uid!==user.uid)return;panelKey=account.panelKey;$('accountName').textContent=account.name;
+    if(legacyAccess.panelKey){try{await api('importPanel',{legacyPanelKey:legacyAccess.panelKey,panelKey});delete legacyAccess.panelKey;removeLocal(PANEL_STORAGE);}catch(error){if(!['permission-denied','app/permission-denied'].includes(error.code))throw error;toast('O painel do link antigo pertence a outra conta. Entre com a conta correta para acessá-lo.',true);}}
+    if(legacyAccess.individual){try{await api('attachEvent',{panelKey,...legacyAccess.individual});delete legacyAccess.individual;removeLocal(LEGACY_STORAGE);}catch(error){if(!['permission-denied','app/permission-denied','app/not-found'].includes(error.code))throw error;toast('O evento do link antigo está indisponível nesta conta. Seus outros eventos continuam no painel.',true);}}
+    const view=await api('getPanel',{panelKey});if(epoch!==sessionEpoch||auth.currentUser?.uid!==user.uid)return;
+    registrationProfile=null;ready=true;$('managerArea').hidden=false;$('setupPanel').hidden=true;$('bootError').hidden=true;savePanelAccess();applyPanel(view);beginPanelWatch();status('Seus eventos estão protegidos pela sua conta.');lockControls();
+  }catch(error){if(epoch!==sessionEpoch)return;showAuthSetup(error);showBootError(authError(error));}
+}
+async function authAction(operation,open=true){
+  if(authBusy)return;lockAuth(true);$('authMessage').hidden=true;$('bootError').hidden=true;
+  try{await operation();if(open&&auth.currentUser)await boot();}
+  catch(error){authMessage(authError(error),true);showAuthSetup(error);if(auth.currentUser)showBootError(authError(error));}
+  finally{lockAuth(false);$('loginPassword').value='';$('registerPassword').value='';}
+}
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();if(!$('loginForm').reportValidity())return;authAction(()=>signInWithEmailAndPassword(auth,$('loginEmail').value.trim().toLowerCase(),$('loginPassword').value));});
+$('registerForm').addEventListener('submit',e=>{e.preventDefault();if(!$('registerForm').reportValidity())return;authAction(async()=>{
+  const details=validatePerson({name:$('registerName').value,phone:$('registerPhone').value,wish:''}),password=$('registerPassword').value;
+  if(password.length<8)fault('invalid-argument','Escolha uma senha com pelo menos 8 caracteres.');registrationProfile={name:details.name,phone:details.phone};
+  const credential=await createUserWithEmailAndPassword(auth,$('registerEmail').value.trim().toLowerCase(),password);try{await updateProfile(credential.user,{displayName:details.name});}catch(_){/* O perfil completo será salvo no Firestore a seguir. */}
+});});
+$('completeProfileForm').addEventListener('submit',e=>{e.preventDefault();if(!$('completeProfileForm').reportValidity())return;authAction(()=>boot({name:$('profileName').value,phone:$('profilePhone').value}),false);});
+$('resetPassword').addEventListener('click',()=>{const email=$('loginEmail');if(!email.value.trim()||!email.reportValidity()){authMessage('Preencha seu e-mail para receber as instruções de recuperação.',true);email.focus();return;}authAction(async()=>{await sendPasswordResetEmail(auth,email.value.trim().toLowerCase());authMessage('Se houver uma conta para este e-mail, você receberá as instruções para criar uma nova senha. Confira também a caixa de spam.');},false);});
+$('signOutButton').addEventListener('click',()=>{if(authBusy||busy)return;authAction(async()=>{sessionEpoch++;clearManager();await signOut(auth);$('authSection').hidden=false;$('accountControls').hidden=true;$('loginForm').reset();$('registerForm').reset();history.replaceState(null,'',panelLink());authMode('login',true);authMessage('Você saiu da sua conta.');},false);});
+$('retrySetup').addEventListener('click',()=>{if(auth.currentUser)boot();else{$('setupPanel').hidden=true;authMessage('Tente entrar ou criar sua conta novamente.');}});
+async function initializeSession(){
+  lockAuth(true);try{await setPersistence(auth,browserSessionPersistence);onAuthStateChanged(auth,user=>{
+    if(authBusy)return;sessionEpoch++;clearManager();$('accountControls').hidden=!user;$('authSection').hidden=!!user;if(user)boot();else{$('accountName').textContent='';$('panelLink').value='';}
+  });}catch(error){authMessage(authError(error),true);showAuthSetup(error);}finally{lockAuth(false);}
+}
+initializeSession();
+window.addEventListener('pagehide',()=>{sessionEpoch++;clearManager();});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
