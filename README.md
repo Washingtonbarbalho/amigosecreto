@@ -1,44 +1,85 @@
-# Amigo secreto — links pessoais
+# Entre Amigos — painel com vários amigos secretos
 
-Gerenciador em `index.html` e página dos participantes em `participante.html`. Os dois usam o Firestore diretamente pelo CDN, no plano Spark, sem login ou Cloud Functions.
+Dois sistemas web independentes e responsivos: `index.html` é o painel do organizador; `participante.html` abre o convite pessoal. Os dois acessam o Cloud Firestore diretamente pelo SDK Web via CDN, sem login, Authentication, Cloud Functions ou servidor próprio. O projeto Firebase configurado é `amigo-secreto-685d8`.
 
-## Organizar e convidar
+## Atualizar o Firebase antes de usar o novo painel
 
-1. Crie o evento e guarde seu link privado de gerenciamento.
-2. Cadastre **todos os participantes**. A partir de **duas pessoas**, você já pode compartilhar convites.
-3. Em cada pessoa, clique **WhatsApp** ou **Copiar link**. Não existe uma etapa manual de fechar a lista: **o primeiro convite confirma o grupo e salva os pares automaticamente**.
-4. O WhatsApp abre com o link individual e os combinados. Confirme o envio da mensagem no WhatsApp.
+**Esta versão precisa das novas regras. Subir os HTMLs no GitHub não publica as regras no Firebase.**
 
-Cada cadastro já tem uma credencial própria salva no Firestore, da qual o sistema gera o link pessoal. Não é necessário copiar ou digitar código.
+1. Abra [Firestore → Regras](https://console.firebase.google.com/project/amigo-secreto-685d8/firestore/rules).
+2. Substitua o conteúdo pelo arquivo [`firestore.rules`](firestore.rules) deste repositório e clique **Publicar**.
+3. Recarregue o site. Se a tela de atualização ainda estiver aberta, toque **Já publiquei · tentar novamente**.
 
-O grupo fica confirmado no primeiro compartilhamento para manter os pares. Por isso, cadastre todos antes de compartilhar. Se houver somente uma pessoa, os botões de convite ficam desativados. O limite atual é de 100 pessoas por evento.
+O painel também oferece **Copiar regras atualizadas**. Enquanto as regras antigas estiverem ativas, mostra uma orientação e o atalho `gerenciador-anterior.html`, conservado para consultar/administrar o evento anterior até a atualização. Esse arquivo de compatibilidade não é o novo painel.
 
-## Participar
+Não é necessário mudar de plano. O sistema pode usar o **Spark**, dentro das [cotas gratuitas do Firestore](https://firebase.google.com/docs/firestore/quotas). Se a cota acabar, as operações aguardam a renovação; o site não ativa cobrança nem contrata serviços pagos. Os testes nunca escrevem no banco de produção.
 
-- No primeiro acesso ao seu link, toque **Sortear meu amigo secreto**.
-- Ao voltar pelo mesmo link, o nome já sorteado aparece automaticamente.
-- Um novo acesso, um duplo clique ou abrir o link em outro aparelho **não cria outro sorteio**. O nome e a primeira data de revelação permanecem no Firestore.
-- Se o organizador usar **Trocar link**, o antigo deixa de funcionar. O novo link conserva o resultado já registrado.
+## Criar e reencontrar os eventos
 
-O link é pessoal: quem tiver acesso a ele poderá consultar aquele resultado. A credencial fica no fragmento `#convite=...`, que não é enviado ao GitHub Pages como parte da requisição da página. O link de gerenciamento continua separado e deve ficar só com o organizador.
+- A tela inicial apresenta o botão **Criar novo amigo secreto**. O formulário abre em um modal.
+- Preencha nome, valor mínimo e, se desejar, data, horário, local e combinados. **Salvar e adicionar membros** grava o evento no Firestore e abre o modal dos participantes.
+- Cadastre nome, WhatsApp com DDD e dica de presente opcional. Cada cadastro recebe imediatamente sua credencial exclusiva. A lista permite editar, excluir e **Gerar novo link**.
+- **Salvar e concluir** fecha o modal. Cada evento salvo aparece em um card, com botões **Participantes**, **Editar** e **Excluir**. É possível criar várias turmas independentes.
+- O acesso ao painel fica salvo no navegador. **Guardar acesso ao painel** copia seu link privado. Guarde-o para abrir os mesmos cards em outro aparelho ou depois de limpar os dados do navegador.
 
-Os códigos de convites antigos continuam aceitos em uma opção de compatibilidade. Para o fluxo novo, reenvie os convites pelo gerenciador.
+Sem contas de usuário, o link privado funciona como a chave do painel. Quem o possuir poderá administrar todos os eventos daquele painel. Mantenha-o com o organizador. Os dados ficam no Firestore; o armazenamento local guarda somente a chave de acesso. O navegador não consegue recuperar um painel cuja chave tenha sido perdida.
 
-## Firebase
+Eventos da versão anterior são importados quando o organizador abre seu link privado antigo (`#evento=...&chave=...`) ou usa o mesmo navegador que guardou esse acesso. A importação preserva pessoas, convites, resultados e datas; depois, use o novo link `#painel=...`. Guarde também os links individuais antigos caso tenha eventos em outros navegadores: eles podem ser abertos e anexados ao painel.
 
-Esta atualização conserva as mesmas coleções e regras de acesso da versão anterior. Os três participantes já cadastrados e os resultados existentes continuam salvos. Não exige uma nova configuração no Firebase para migrar de código para link.
+## Convites e sorteio
 
-O arquivo `firestore.rules` está no repositório como referência e para os testes. Para uma instalação nova, crie o Firestore `(default)` e publique essas regras no console Firebase. O projeto pode continuar no plano Spark, dentro das cotas gratuitas.
+A partir de **duas pessoas**, **WhatsApp** abre a conversa do número cadastrado com a mensagem pronta, o link pessoal e os combinados. O organizador confirma o envio no próprio WhatsApp. **Copiar link** oferece a mesma entrada individual. O primeiro compartilhamento prepara os pares automaticamente; não há botão obrigatório para fechar a lista. O limite é de **100 participantes por evento**.
 
-## Testes locais
+O convidado abre seu próprio link, sem digitar códigos, e toca **Sortear meu amigo secreto**. O resultado e a primeira data de revelação ficam registrados. Ao retornar ao mesmo link, o resultado aparece automaticamente. Abrir em outro aparelho, clicar duas vezes ou acessar simultaneamente não gera um segundo resultado.
 
-Com Node.js 22+ e Java 21:
+A credencial fica no fragmento `#convite=...`, que não faz parte da requisição HTTP enviada ao GitHub Pages. Cada link concede acesso ao resultado daquela pessoa: compartilhe-o apenas com ela. Convites antigos de 16 caracteres continuam funcionando; novos convites usam 32 caracteres aleatórios, com 160 bits de entropia.
+
+## Edições sem perder resultados
+
+A lista não fica inteiramente bloqueada depois do primeiro convite. É possível corrigir nome, telefone, dica e informações do evento. Ao alterar a lista ou as combinações proibidas, uma transação preserva todas as associações que já foram reveladas e recalcula somente as restantes.
+
+A operação é recusada se não houver uma distribuição completa que preserve esses resultados. Exemplos: excluir alguém que já foi sorteado por outra pessoa que permanecerá no evento, ou incluir mais alguém quando todos os participantes já revelaram e não há combinações disponíveis. Ninguém recebe o próprio nome e cada destinatário aparece uma única vez. A confirmação explica a consequência antes de excluir pessoas/eventos ou substituir links.
+
+**Gerar novo link** exclui o convite anterior e cria outro endereço. O novo link mantém o mesmo participante, destinatário e primeira data de revelação. Excluir um participante apaga seu cadastro/convite quando a mudança é compatível. Excluir o evento apaga seus participantes, convites atuais/conhecidos, informações e referência no painel. Páginas de participantes já abertas acompanham a invalidação.
+
+## Exclusividade e registros do banco
+
+Os links têm um identificador do evento e um token aleatório do participante. Uma reserva imutável do hash do endereço é criada na mesma transação do convite; se houver colisão, o sistema gera outro. Reservas dos endereços utilizados não podem ser alteradas ou apagadas pelos clientes. Identificadores de eventos excluídos também ficam reservados, impedindo a recriação do mesmo endereço completo.
+
+As reservas contêm apenas `schema` e `createdAt`, sem nome, telefone ou resultado. Permanecem após a exclusão justamente para impedir reutilização. Os convites substituídos/de participantes excluídos deixam de existir. As regras negam listagem geral das coleções e exigem conhecimento da chave exata de cada painel, evento privado ou convite.
+
+Coleções:
+
+| Coleção | Finalidade |
+| --- | --- |
+| `amigos_direto_paineis/{chave}` | Registro privado dos eventos e suas chaves de administração |
+| `amigos_direto_admin/{chave}` | Cadastro privado, participantes, pares, regras e atividades do evento |
+| `amigos_direto_vinculos/{evento}` | Vínculo interno usado pelas regras; leitura negada aos clientes |
+| `amigos_direto_eventos/{evento}` | Detalhes do encontro sem a lista privada |
+| `amigos_direto_eventos/{evento}/convites/{hash}` | Convite individual e sua primeira revelação |
+| `amigos_direto_links/{hash}` | Reserva imutável e sem dados pessoais do endereço usado |
+| `amigos_direto_ids/{evento}` | Reserva imutável do identificador do evento |
+
+**Compatibilidade com dados antigos:** versões anteriores podiam manter convites revogados sem registrar suas chaves no evento. Esses documentos antigos não podem ser enumerados pelo aplicativo sem abrir a listagem privada. Depois de excluir o evento, deixam de ser acessíveis pelas regras, mas eventuais documentos órfãos de versões anteriores exigem limpeza no console Firebase por quem administra o projeto. Os convites criados ou substituídos nesta versão são rastreados e removidos fisicamente. Eventos com mais de 400 chaves antigas rastreadas exigem limpeza administrativa, devido ao limite de operações de uma transação.
+
+O sorteio é preparado no navegador do organizador e persistido no Firestore. Um participante comum não pode alterar seu destinatário ou regravar a primeira data pelas regras; o organizador, por possuir a chave privada do evento, tem acesso administrativo aos dados.
+
+## Publicação e desenvolvimento
+
+Mantenha `index.html` e `participante.html` na mesma pasta do repositório e ative o GitHub Pages. Não há etapa de compilação para executar os HTMLs publicados. Os arquivos já incluem estilos, JavaScript e a configuração do Firebase. `gerenciador-anterior.html` é mantido somente como transição enquanto as regras antigas estão publicadas.
+
+As fontes editáveis ficam em `src/`. Depois de alterá-las ou mudar `firestore.rules`, gere novamente os dois HTMLs:
+
+```bash
+npm run build
+```
+
+Testes com Node.js 22+, Python 3 e Java 21:
 
 ```bash
 npm ci
+npm run build
 npm test
 ```
 
-Os testes usam apenas o emulador, no projeto fictício `demo-amigosecreto-links`. Verificam as regras existentes, concorrência, 100 participantes e o fluxo dos HTMLs: grupos de duas e três pessoas, convite pelo WhatsApp, link pessoal, resultado automático no retorno e troca de link sem alterar o resultado.
-
-Para publicar o site, basta manter os dois HTMLs na mesma pasta do GitHub Pages. Os arquivos de teste não são necessários para executar o site.
+O conjunto usa exclusivamente o emulador no projeto fictício `demo-amigosecreto-painel`, com as regras deste repositório. Verifica vários eventos, persistência do painel, convites antigos, colisão de link forçada, exclusão física, edição compatível, bloqueios após revelação, troca de link sem novo resultado, 100 membros, acessos simultâneos e o fluxo dos HTMLs em DOM simulado. Não substitui revisão visual nos navegadores/celulares utilizados.

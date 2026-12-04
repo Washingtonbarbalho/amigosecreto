@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#23583f"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; connect-src 'self' https://*.googleapis.com http://localhost:8085 http://127.0.0.1:8085; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Gerenciar amigo secreto · Entre Amigos</title><style>:root{--bg:#f5f6f0;--paper:#fff;--ink:#213a30;--muted:#6a796c;--green:#23583f;--deep:#17412d;--soft:#eaf1e3;--border:#dce4d7;--red:#a53d32;--amber:#846224;--radius:19px;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6;color-scheme:light}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}input,textarea,select{width:100%;min-width:0;min-height:43px;border:1px solid var(--border);border-radius:10px;background:#fcfdf9;padding:10px 12px;color:var(--ink)}textarea{resize:vertical;min-height:75px}input:focus,select:focus,textarea:focus{outline:3px solid #c7dcb0;border-color:#719951}button:focus-visible,a:focus-visible{outline:3px solid #83a355;outline-offset:3px}input:disabled,textarea:disabled,select:disabled{background:#eff2e9;color:#7b8977}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,39px);letter-spacing:-1.3px;line-height:1.2;font-weight:700}h2{font-size:20px;letter-spacing:-.4px;line-height:1.3}h3{font-size:15px}a{color:var(--green)}[hidden]{display:none!important}.wrap{max-width:1120px;padding:0 25px;margin:auto}.header{border-bottom:1px solid var(--border);background:#fff}.header .wrap{min-height:77px;display:flex;justify-content:space-between;gap:15px;align-items:center}.brand{font-size:18px;font-weight:750;letter-spacing:-.6px;display:flex;align-items:center;gap:11px}.brand-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--green);color:#e7f3ce;font-size:23px}.top-label{font-size:12px;color:var(--muted);text-align:right}.hero{padding:32px 0 25px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:750;margin-bottom:9px}.subtitle{color:var(--muted);font-size:13px;margin-top:10px}.pill{border-radius:30px;padding:6px 11px;background:var(--soft);color:var(--green);display:inline-block;font-size:11px;font-weight:650;white-space:nowrap}.status{font-size:11px;color:var(--muted);margin-top:10px}.status.error{color:var(--red)}.grid{display:grid;grid-template-columns:325px minmax(0,1fr);gap:21px;align-items:start;margin-bottom:25px}.card{padding:23px;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 8px 30px #24422605;min-width:0}.card+.card{margin-top:20px}.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.form{display:grid;gap:14px}.field{display:grid;gap:6px;min-width:0}.field label{font-size:12px;font-weight:650}.optional{font-weight:400;color:var(--muted)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--green);padding:10px 14px;min-height:42px;line-height:1.35;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;transition:background .15s}.btn:hover:not(:disabled){background:var(--soft)}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.primary:hover:not(:disabled){background:var(--deep)}.btn.danger{color:var(--red)}.btn.small{min-height:34px;padding:7px 10px;font-size:11px}.btn.wide{width:100%}.text-btn{background:none;border:0;color:var(--green);font-size:12px;font-weight:650;padding:7px 0}.hint{font-size:11px;color:var(--muted)}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:15px}.actions.end{justify-content:flex-end}.banner{border-radius:11px;background:var(--soft);padding:13px 15px;color:#527043;font-size:12px;margin-bottom:18px}.banner.warning{background:#faf1db;color:var(--amber)}.banner.error{background:#fceeea;color:var(--red)}.error-text{font-size:12px;color:var(--red);margin-top:12px;white-space:pre-wrap}.info-row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}.divider{height:1px;background:var(--border);margin:18px 0}.people-list{display:grid;gap:10px;margin:18px 0}.person{border:1px solid var(--border);border-radius:13px;padding:14px}.person-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.person-name{font-size:14px;font-weight:700;overflow-wrap:anywhere}.person-meta{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin-top:3px}.person-code{font-size:12px;font-family:ui-monospace,SFMono-Regular,monospace;color:var(--green);margin-top:7px;letter-spacing:.5px;overflow-wrap:anywhere}.person-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.person-status{font-size:10px;border-radius:20px;background:#f1f3ed;color:#778370;padding:4px 8px;white-space:nowrap}.person-status.done{background:var(--soft);color:var(--green)}.empty{border:1px dashed #cfdcc3;border-radius:12px;padding:24px 15px;text-align:center;font-size:12px;color:var(--muted)}.empty strong{display:block;font-size:14px;color:#567147;margin-bottom:4px}.people-form{padding:16px;background:#f5f8ef;border-radius:12px;border:1px solid var(--border);margin-bottom:17px}fieldset{margin:0;padding:0;border:0;min-width:0}.progress-label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin:15px 0 8px}.progress-track{height:7px;border-radius:8px;background:var(--soft);overflow:hidden}.progress-fill{background:var(--green);height:100%;width:0%}.rules-form{margin-top:14px}.rules-list{display:grid;gap:7px;margin-top:12px}.rule-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f4f6ef;border-radius:9px;padding:8px 12px;font-size:11px}.rule-row span{overflow-wrap:anywhere}.check{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin-top:12px}.check input{min-height:0;width:16px;height:16px;accent-color:var(--green)}details summary{cursor:pointer;color:var(--green);font-size:12px;font-weight:650}details .field{margin-top:13px}.log{list-style:none;margin:15px 0 0;padding:0;display:grid;gap:8px}.log li{font-size:11px;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:8px}.log strong{color:var(--ink);display:block;font-size:12px;font-weight:500}.toast{position:fixed;z-index:20;bottom:24px;left:50%;transform:translateX(-50%);max-width:min(92vw,580px);background:var(--deep);color:#fff;border-radius:13px;padding:13px 19px;box-shadow:0 10px 35px #1233;text-align:center;font-size:12px}.toast.error{background:var(--red)}.footer{text-align:center;color:#8b9685;font-size:10px;padding:12px 20px 25px}.connection-box{margin:23px 0 15px}.new-actions{display:flex;justify-content:flex-end;margin-bottom:25px}.portal-wrap{max-width:485px;padding:28px 20px;margin:0 auto}.portal.card{padding:29px}.portal-header{text-align:center}.gift-mark{height:58px;width:58px;border-radius:19px;background:var(--soft);color:var(--green);display:grid;place-items:center;font-size:30px;margin:0 auto 20px}.portal h1{font-size:31px;letter-spacing:-1px;overflow-wrap:anywhere}.meta-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:20px 0}.meta-pills .pill{font-weight:500;font-size:12px}.portal-location{color:var(--muted);font-size:12px;text-align:center;margin:15px 0;white-space:pre-wrap;overflow-wrap:anywhere}.code-input{text-align:center;font:600 16px/1.5 ui-monospace,SFMono-Regular,monospace;letter-spacing:1.5px;text-transform:uppercase;min-height:50px}.portal .field label{text-align:left}.welcome{font-size:20px;font-weight:650;text-align:center}.secret-box{background:#eef4e7;border-radius:17px;min-height:175px;margin:22px 0;padding:25px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}.secret-box .lock{font-size:26px}.secret-caption{font-size:12px;color:var(--muted)}.secret-name{font-size:31px;line-height:1.25;letter-spacing:-.8px;font-weight:750;overflow-wrap:anywhere;color:var(--green);width:100%}.wish{font-size:13px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;color:#5d754c;margin:14px 0}.center{text-align:center}.boot-error{margin:20px auto;max-width:700px;padding:16px 20px}.input-info{margin-top:7px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}.busy{opacity:.7;pointer-events:none}.loading{color:var(--muted);font-size:13px}.recovery-link{font-size:11px;word-break:break-all}.secure-note{font-size:11px;line-height:1.7;color:var(--muted);margin-top:13px}.plain-list{padding-left:18px;font-size:12px;color:var(--muted);margin:12px 0 0}.plain-list li+li{margin-top:7px}@media(max-width:850px){.grid{grid-template-columns:285px minmax(0,1fr);gap:16px}.card{padding:19px}.wrap{padding:0 20px}}@media(max-width:700px){.grid{grid-template-columns:1fr}.hero{padding-top:27px;gap:12px}.hero h1{font-size:31px}.hero .pill{white-space:normal}.header .wrap{min-height:68px}.brand{font-size:16px}.top-label{font-size:10px}.card{border-radius:16px}.pair{gap:10px}.portal-wrap{padding-top:23px}}@media(max-width:390px){.wrap{padding:0 14px}.hero{flex-direction:column}.pair{grid-template-columns:1fr}.portal-wrap{padding:18px 12px}.portal.card{padding:23px}.person-top{flex-wrap:wrap}.person-code{font-size:11px}.code-input{font-size:15px;letter-spacing:1px}.brand{font-size:15px}.top-label{max-width:90px}}@media(pointer:coarse){.btn,.text-btn{min-height:44px}input,textarea,select{font-size:16px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header class="header"><div class="wrap"><div class="brand"><span class="brand-icon" aria-hidden="true">♧</span>Entre Amigos</div><span class="top-label">Gerenciador do amigo secreto<br>Sem login · acesso por link privado</span></div></header>
+<main class="wrap">
+  <div class="hero"><div><div class="eyebrow">Uma surpresa bem organizada</div><h1 id="mainTitle">Organize uma boa surpresa.</h1><p class="subtitle">Cadastre a turma, combine os detalhes e envie os convites pelo WhatsApp.</p><p class="status" id="connectionStatus" role="status">Carregando conexão com o Firebase…</p></div><span class="pill" id="stageBadge">Sem login e sem cadastro</span></div>
+  <p class="banner error" id="bootError" role="alert" hidden></p>
+  <noscript><p class="banner warning">Ative o JavaScript para usar o gerenciador.</p></noscript>
+  <div class="grid">
+    <div>
+      <section class="card" aria-labelledby="settingsTitle"><div class="card-title"><h2 id="settingsTitle">O evento</h2></div><p class="banner" id="createHint">Seu evento será salvo no Firebase. Depois de criar, guarde o link privado para voltar a gerenciá-lo.</p><p class="banner warning" id="lockNote" hidden>O primeiro convite confirmou este grupo. Os participantes podem revelar uma única vez e voltar pelo mesmo link. Você pode reenviar convites ou substituir links.</p>
+        <form class="form" id="eventForm"><fieldset id="eventFields" class="form">
+          <div class="field"><label for="eventName">Nome do amigo secreto</label><input id="eventName" name="eventName" maxlength="80" placeholder="Ex.: Amigo secreto da família" required autocomplete="off"></div>
+          <div class="field"><label for="minimum">Valor mínimo do presente (R$)</label><input id="minimum" name="minimum" type="number" value="75" min="0" max="1000000" step="0.01" inputmode="decimal" required></div>
+          <div class="pair"><div class="field"><label for="eventDate">Dia da troca <span class="optional">(opcional)</span></label><input id="eventDate" type="date" min="1900-01-01" max="9999-12-31"></div><div class="field"><label for="eventTime">Horário <span class="optional">(opcional)</span></label><input id="eventTime" type="time"></div></div>
+          <div class="field"><label for="eventLocation">Local <span class="optional">(opcional)</span></label><input id="eventLocation" maxlength="200" placeholder="Onde a turma vai se encontrar?"></div>
+          <div class="field"><label for="eventNotes">Combinados <span class="optional">(opcional)</span></label><textarea id="eventNotes" maxlength="500" placeholder="Dicas, horário de chegada, tipo de presente…"></textarea></div>
+          <div class="field"><label for="participantUrl">Endereço do sistema dos participantes</label><input id="participantUrl" type="url" maxlength="2000" placeholder="https://usuario.github.io/repositorio/participante.html" required><p class="input-info">Preenchido automaticamente quando os dois arquivos estão na mesma pasta. Você pode usar outro endereço publicado.</p></div>
+          <button class="btn primary wide" id="settingsSubmit" type="submit">Criar amigo secreto</button>
+        </fieldset></form>
+      </section>
+      <section class="card" id="recoveryCard" hidden><details><summary>Guardar meu link privado</summary><p class="secure-note">Este link permite gerenciar o evento sem login, inclusive em outro aparelho. Guarde com você. Os participantes recebem outro link.</p><div class="field"><label for="privateLink">Link do organizador</label><input id="privateLink" class="recovery-link" readonly autocomplete="off" spellcheck="false"></div><div class="actions"><button class="btn wide" id="copyPrivateLink" type="button">Copiar link privado</button></div></details></section>
+    </div>
+    <div id="dashboard" hidden>
+      <section class="card" aria-labelledby="peopleTitle"><div class="card-title"><h2 id="peopleTitle">Participantes</h2><span class="hint" id="peopleCount">0 / 100</span></div>
+        <form id="personForm" class="people-form"><fieldset id="personFields" class="form"><div class="pair"><div class="field"><label for="personName">Nome e sobrenome</label><input id="personName" maxlength="50" required placeholder="Nome do participante" autocomplete="off"></div><div class="field"><label for="personPhone">WhatsApp com DDD</label><input id="personPhone" type="tel" maxlength="30" required placeholder="(88) 99999-9999" inputmode="tel" autocomplete="off"></div></div><div class="field"><label for="personWish">Dica de presente <span class="optional">(opcional)</span></label><input id="personWish" maxlength="160" placeholder="Ex.: perfume floral ou chocolate" autocomplete="off"></div><div class="actions end" style="margin-top:0"><button class="text-btn" id="cancelEdit" type="button" hidden>Cancelar edição</button><button class="btn primary" id="personSubmit" type="submit">Cadastrar participante</button></div></fieldset></form>
+        <div class="empty" id="emptyPeople"><strong>A turma começa com o primeiro nome.</strong>Cadastre duas ou mais pessoas. Cada uma terá seu próprio link de convite.</div><div class="people-list" id="peopleList" aria-label="Participantes cadastrados"></div><p class="banner" id="sharingHint">Cadastre todos os participantes antes de compartilhar. Com pelo menos duas pessoas, o primeiro convite confirma o grupo automaticamente.</p><div class="people-form" id="personalLinkBox" hidden><div class="field"><label for="lastPersonalLink" id="lastPersonalLinkLabel">Link individual</label><input id="lastPersonalLink" type="url" readonly spellcheck="false" autocomplete="off"></div><p class="hint">Envie este link somente para a pessoa indicada.</p></div>
+        <a class="btn primary wide" id="whatsappFallback" href="https://wa.me/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Abrir convite no WhatsApp</a>
+        <p class="hint">“WhatsApp” abre o número cadastrado com o link pessoal. O convidado só precisa tocar no link, sem copiar ou digitar códigos.</p>
+        <div class="divider"></div><details><summary>Evitar combinações no sorteio</summary><form id="ruleForm" class="rules-form"><fieldset id="rulesFields"><div class="pair"><div class="field"><label for="ruleFrom">Quem não pode tirar</label><select id="ruleFrom" required><option value="">Selecione</option></select></div><div class="field"><label for="ruleTo">Esta pessoa</label><select id="ruleTo" required><option value="">Selecione</option></select></div></div><label class="check"><input id="mutualRule" type="checkbox" checked>Evitar nos dois sentidos</label><div class="actions end"><button type="submit" class="btn">Adicionar regra</button></div></fieldset></form><div class="rules-list" id="rulesList"></div></details>
+        <div class="divider"></div><div class="progress-label"><span>Resultados revelados</span><strong id="revealedCount">0 de 0</strong></div><div class="progress-track" id="progress" role="progressbar" aria-label="Resultados revelados" aria-valuenow="0" aria-valuemin="0" aria-valuemax="0"><div class="progress-fill" id="progressFill"></div></div><p class="secure-note">A partir de duas pessoas você já pode compartilhar os convites. O primeiro link compartilhado confirma a lista e salva os pares no Firestore. Cadastre todos antes de compartilhar. Cada participante revela uma vez e consulta sempre o mesmo resultado.</p><div class="actions end"><button class="text-btn" id="refreshButton" type="button">Atualizar acompanhamento</button></div>
+      </section>
+      <section class="card"><details><summary>Atividades registradas no Firebase</summary><ul class="log" id="auditList"></ul><p class="hint" style="margin-top:12px">Mostrando as 25 atividades mais recentes. “Convite preparado” registra o clique no convite; você confirma o envio no WhatsApp.</p></details></section>
+    </div>
+  </div>
+  <div class="new-actions"><button class="text-btn" id="newEvent" type="button" hidden>Criar outro amigo secreto</button></div>
+</main>
+<footer class="footer">Entre Amigos · Dados no Firebase · Nenhuma mensagem é enviada automaticamente.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>window.addEventListener('error',function(e){if(e.target&&e.target.tagName==='SCRIPT'){var box=document.getElementById('bootError');if(box){box.textContent='Não foi possível carregar o SDK do Firestore. Confira a internet e recarregue.';box.hidden=false;}}},true);</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import {getFirestore,doc,getDocFromServer,writeBatch,runTransaction,serverTimestamp,onSnapshot,connectFirestoreEmulator} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+const firebaseConfig = {
+  apiKey:'AIzaSyCI1SXywpavj-MHOR6ZrlqPM1bcs_K9RBs',
+  authDomain:'amigo-secreto-685d8.firebaseapp.com',
+  projectId:'amigo-secreto-685d8',
+  storageBucket:'amigo-secreto-685d8.firebasestorage.app',
+  messagingSenderId:'413432962024',
+  appId:'1:413432962024:web:1fde85650aaf5683a3625d'
+};
+const app=initializeApp(firebaseConfig);
+const db=getFirestore(app);
+if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('emulador')==='1')connectFirestoreEmulator(db,location.hostname,8085);
+const $=id=>document.getElementById(id);
+const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dateLabel=value=>value?new Date(value+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}):'Data a combinar';
+const timeLabel=value=>value?new Date(value).toLocaleString('pt-BR'):'—';
+function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+function errorMessage(error){
+  if(error.code==='resource-exhausted')return 'A cota gratuita do Firestore foi atingida. Aguarde a renovação da cota. Nenhum plano pago é ativado pelo sistema.';
+  if(error.code==='permission-denied')return 'O Firestore recusou o acesso. Publique as regras firestore.rules fornecidas com esta versão e confira se o link está completo.';
+  if(['unavailable','deadline-exceeded','failed-precondition'].includes(error.code))return 'Não foi possível acessar o Firestore. Confira sua conexão, se o banco (default) existe e se as regras desta versão foram publicadas.';
+  return error.message||'Não foi possível concluir. Tente novamente.';
+}
+
+let toastTimer;
+function toast(message,error=false){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').className='toast'+(error?' error':'');$('toast').hidden=false;toastTimer=setTimeout(()=>{$('toast').hidden=true;},error?9000:5000);}
+function status(message,error=false){$('connectionStatus').textContent=message;$('connectionStatus').classList.toggle('error',error);}
+async function api(action,payload={}){return directApi(action,payload);}
+async function copyText(text){
+  try{if(navigator.clipboard){await navigator.clipboard.writeText(text);return true;}}catch(_){}
+  const area=el('textarea');area.value=text;area.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(area);area.select();let copied=false;
+  try{copied=document.execCommand('copy');}catch(_){}area.remove();return copied;
+}
+function putLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(_){return false;}}
+function getLocal(key){try{const value=localStorage.getItem(key);return value?JSON.parse(value):null;}catch(_){return null;}}
+function removeLocal(key){try{localStorage.removeItem(key);}catch(_){}}
+function randomKey(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function showBootError(message){$('bootError').textContent=message;$('bootError').hidden=false;status('Falha na conexão',true);}
+if(location.protocol==='file:')showBootError('Publique estes arquivos no GitHub Pages ou abra por um servidor local. O Firebase precisa de uma página HTTP/HTTPS; abrir o arquivo baixado diretamente não é o modo de uso.');
+
+// Acesso direto ao Firestore pelo SDK Web. Não usa Functions ou Authentication.
+const COLLECTION_ADMIN='amigos_direto_admin';
+const COLLECTION_OWNERS='amigos_direto_vinculos';
+const COLLECTION_EVENTS='amigos_direto_eventos';
+const MAX_PEOPLE=100;
+function fault(code,message){const error=new Error(message);error.code='app/'+code;throw error;}
+const cleanCode=value=>typeof value==='string'?value.toUpperCase().replace(/[\s-]/g,''):'';
+const nameKey=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toLowerCase();
+const iso=value=>value&&typeof value.toDate==='function'?value.toDate().toISOString():(typeof value==='string'?value:null);
+async function digest(value){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');}
+async function ticketId(eventId,code){const plain=cleanCode(code);if(!/^[A-Z2-9]{16}$/.test(plain))fault('permission-denied','Código não reconhecido. Confira o convite recebido.');return digest(eventId+':'+plain);}
+function hexId(){const b=new Uint8Array(12);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
+function randomInt(limit){const b=new Uint32Array(1),ceiling=4294967296-(4294967296%limit);do{crypto.getRandomValues(b);}while(b[0]>=ceiling);return b[0]%limit;}
+function newCode(){const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';let code='';for(let i=0;i<16;i++)code+=alphabet[randomInt(alphabet.length)];return code.match(/.{4}/g).join('-');}
+function shuffle(values){const result=[...values];for(let i=result.length-1;i>0;i--){const j=randomInt(i+1);[result[i],result[j]]=[result[j],result[i]];}return result;}
+function drawPairs(people,restrictions){
+  if(people.length<2)return null;
+  if(!restrictions.length){for(let i=0;i<200;i++){const list=shuffle(people);if(people.every((p,j)=>p.id!==list[j].id))return Object.fromEntries(people.map((p,j)=>[p.id,list[j].id]));}}
+  const blocked=new Set(restrictions.map(p=>JSON.stringify(p)));
+  const options=new Map(people.map(p=>[p.id,shuffle(people.filter(q=>q.id!==p.id&&!blocked.has(JSON.stringify([p.id,q.id]))).map(q=>q.id))]));
+  const owner=new Map();function augment(giver,visited){for(const recipient of options.get(giver)){if(visited.has(recipient))continue;visited.add(recipient);if(!owner.has(recipient)||augment(owner.get(recipient),visited)){owner.set(recipient,giver);return true;}}return false;}
+  for(const p of shuffle(people).sort((a,b)=>options.get(a.id).length-options.get(b.id).length))if(!augment(p.id,new Set()))return null;
+  return Object.fromEntries([...owner].map(([receiver,giver])=>[giver,receiver]));
+}
+function requireEventId(value){if(typeof value!=='string'||!/^[a-f0-9]{24}$/.test(value))fault('invalid-argument','Link do evento inválido.');return value;}
+function requireKey(value){if(typeof value!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(value))fault('permission-denied','O link privado do gerenciador está incompleto.');return value;}
+function text(value,label,max,required=false){if(typeof value!=='string'||value.length>max)fault('invalid-argument',label+' inválido.');const result=value.trim();if(required&&!result)fault('invalid-argument','Preencha '+label.toLowerCase()+'.');return result;}
+function validateSettings(input){
+  if(!input||typeof input!=='object')fault('invalid-argument','Detalhes do evento inválidos.');
+  const name=text(input.name,'Nome',80,true),minCents=input.minCents,date=text(input.date,'Data',10),time=text(input.time,'Horário',5);
+  if(!Number.isSafeInteger(minCents)||minCents<0||minCents>100000000)fault('invalid-argument','Valor mínimo inválido.');
+  const parsed=new Date(date+'T12:00:00Z');if(date&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date||date<'1900-01-01'))fault('invalid-argument','Data inválida.');
+  if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))fault('invalid-argument','Horário inválido.');
+  let url;try{url=new URL(input.participantUrl);}catch(_){fault('invalid-argument','Informe o endereço HTTPS de participante.html.');}
+  if(url.username||url.password||(url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))))fault('invalid-argument','Use um endereço HTTPS para o sistema dos participantes.');
+  url.search='';url.hash='';
+  return{name,minCents,date,time,location:text(input.location,'Local',200),notes:text(input.notes,'Combinados',500),participantUrl:url.href};
+}
+function validatePerson(input){
+  const name=text(input.name,'Nome',50,true).replace(/\s+/g,' '),raw=text(input.phone,'WhatsApp',30,true);
+  if(!/^[\d\s()+.-]+$/.test(raw))fault('invalid-argument','Informe um WhatsApp brasileiro com DDD.');
+  let phone=raw.replace(/\D/g,'');if(/^\d{10,11}$/.test(phone))phone='55'+phone;if(!/^55\d{10,11}$/.test(phone))fault('invalid-argument','Informe um WhatsApp brasileiro com DDD.');
+  return{name,phone,wish:text(input.wish||'','Dica de presente',160)};
+}
+const adminRef=key=>doc(db,COLLECTION_ADMIN,requireKey(key));
+const eventRef=id=>doc(db,COLLECTION_EVENTS,requireEventId(id));
+const ticketRef=(id,key)=>doc(db,COLLECTION_EVENTS,requireEventId(id),'convites',key);
+function publicData(root){return{schema:2,id:root.eventId,settings:root.settings,status:root.status,participantCount:Object.keys(root.people).length,createdAt:root.createdAt,updatedAt:serverTimestamp(),openedAt:root.openedAt};}
+function publicView(data){return{id:data.id,settings:data.settings,status:data.status,participantCount:data.participantCount,openedAt:iso(data.openedAt)};}
+function logAction(root,action,personId=null){
+  const records=Object.entries(root.logs||{}).sort((a,b)=>(iso(a[1].at)||'').localeCompare(iso(b[1].at)||'')).slice(-149);
+  const mutationId=hexId();root.logs=Object.fromEntries(records);root.logs[mutationId]={action,personId,at:serverTimestamp()};root.mutationId=mutationId;root.mutationPersonId=personId;root.mutationAction=action;root.updatedAt=serverTimestamp();root.revision++;
+}
+function makeTicket(root,person,state='draft'){
+  const recipient=state==='ready'?root.people[root.pairs[person.id]]:null;
+  return{schema:2,eventId:root.eventId,personId:person.id,personName:person.name,state,recipientId:recipient?recipient.id:'',recipientName:recipient?recipient.name:'',recipientWish:recipient?recipient.wish:'',revealedAt:null,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+}
+const watchedTickets=new Map();
+async function adminView(root,key,force=false){
+  const people=Object.values(root.people).sort((a,b)=>(iso(a.addedAt)||'').localeCompare(iso(b.addedAt)||'')||a.id.localeCompare(b.id));
+  const reads=await Promise.all(people.map(async p=>{
+    if(root.status!=='open')return null;
+    const path=root.eventId+':'+p.ticketKey;if(!force&&watchedTickets.has(path))return watchedTickets.get(path);
+    const snap=await getDocFromServer(ticketRef(root.eventId,p.ticketKey));return snap.exists()?snap.data():null;
+  }));
+  const audit=Object.values(root.logs||{}).map(record=>({...record,at:iso(record.at)}));
+  people.forEach((person,i)=>{if(reads[i]&&reads[i].revealedAt)audit.push({action:'resultado_revelado',personId:person.id,at:iso(reads[i].revealedAt)});});
+  audit.sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+  return{id:root.eventId,settings:root.settings,status:root.status,participantCount:people.length,revision:root.revision,openedAt:iso(root.openedAt),createdAt:iso(root.createdAt),updatedAt:iso(root.updatedAt),
+    people:people.map((p,i)=>({id:p.id,name:p.name,phone:p.phone,wish:p.wish,code:p.code,invitationOpenedAt:iso(p.invitationOpenedAt),revealedAt:reads[i]?iso(reads[i].revealedAt):null})),
+    restrictions:root.restrictions.map(p=>[p.from,p.to]),audit:audit.slice(-150)};
+}
+function observeAdmin(key,onChange,onError){
+  let current=null,closed=false,emitting=0;const subscriptions=new Map();
+  async function emit(){const ticket=++emitting;if(!current||closed)return;try{const view=await adminView(current,key);if(!closed&&ticket===emitting)onChange(view);}catch(error){onError(error);}}
+  const stop=onSnapshot(adminRef(key),snap=>{
+    if(snap.metadata.hasPendingWrites||!snap.exists())return;current=snap.data();
+    const wanted=new Set(Object.values(current.people).map(p=>current.eventId+':'+p.ticketKey));
+    for(const[path,unsub]of subscriptions)if(!wanted.has(path)){unsub();subscriptions.delete(path);watchedTickets.delete(path);}
+    for(const p of Object.values(current.people)){
+      const path=current.eventId+':'+p.ticketKey;if(subscriptions.has(path))continue;
+      subscriptions.set(path,onSnapshot(ticketRef(current.eventId,p.ticketKey),ticket=>{if(ticket.metadata.hasPendingWrites)return;watchedTickets.set(path,ticket.exists()?ticket.data():null);emit();},error=>{watchedTickets.set(path,null);if(error.code!=='permission-denied')onError(error);}));
+    }
+    emit();
+  },onError);
+  return()=>{closed=true;stop();for(const stopTicket of subscriptions.values())stopTicket();subscriptions.clear();};
+}
+async function createDirect(input){
+  const key=requireKey(input.creationKey||randomKey()),id=(await digest('event:'+key)).slice(0,24),ref=adminRef(key),config=validateSettings(input.settings);
+  // A mesma chave retoma uma criação cuja resposta se perdeu, sem duplicar evento.
+  const old=await getDocFromServer(ref);if(old.exists())return{adminKey:key,event:await adminView(old.data(),key)};
+  const root={schema:2,eventId:id,settings:config,status:'draft',people:{},restrictions:[],pairs:{},logs:{},revision:0,mutationId:'',mutationPersonId:null,mutationAction:'',createdAt:serverTimestamp(),updatedAt:serverTimestamp(),openedAt:null};
+  logAction(root,'evento_criado');const batch=writeBatch(db);
+  batch.set(ref,root);batch.set(doc(db,COLLECTION_OWNERS,id),{eventId:id,adminKey:key,createdAt:serverTimestamp()});batch.set(eventRef(id),publicData(root));
+  await batch.commit();const fresh=await getDocFromServer(ref);return{adminKey:key,event:await adminView(fresh.data(),key)};
+}
+async function confirmedAdminRoot(ref,minimumRevision=0){
+  // A leitura transacional consulta o servidor e não reutiliza a visão de um
+  // listener que ainda pode estar exibindo a revisão anterior do cadastro.
+  const snapshot=await runTransaction(db,tx=>tx.get(ref));
+  if(!snapshot.exists()||snapshot.data().revision<minimumRevision)fault('unavailable','Não foi possível confirmar a atualização. Atualize o gerenciador e tente novamente.');
+  return snapshot;
+}
+async function managerMutation(action,input){
+  const key=requireKey(input.adminKey),id=requireEventId(input.eventId),ref=adminRef(key);
+  const expectedRevision=await runTransaction(db,async tx=>{
+    const snapshot=await tx.get(ref);if(!snapshot.exists()||snapshot.data().eventId!==id)fault('permission-denied','Link privado do gerenciador inválido.');
+    const root=snapshot.data(),changes=[];let publicChanged=false;
+    const draft=()=>{if(root.status!=='draft')fault('failed-precondition','A lista foi fechada. Crie outro evento para um novo sorteio.');};
+    if(action==='saveSettings'){draft();root.settings=validateSettings(input.settings);publicChanged=true;logAction(root,'detalhes_atualizados');}
+    if(action==='addParticipant'){
+      draft();const people=Object.values(root.people);if(people.length>=MAX_PEOPLE)fault('resource-exhausted','O limite é de 100 participantes.');
+      const data=validatePerson(input.person);if(people.some(p=>nameKey(p.name)===nameKey(data.name)))fault('already-exists','Esse nome já está na lista. Acrescente um sobrenome.');
+      let code;do{code=newCode();}while(people.some(p=>p.code===code));const person={id:hexId(),...data,code,ticketKey:await ticketId(id,code),addedAt:serverTimestamp(),invitationOpenedAt:null};
+      root.people[person.id]=person;changes.push({ref:ticketRef(id,person.ticketKey),type:'set',data:makeTicket(root,person)});publicChanged=true;logAction(root,'participante_cadastrado',person.id);
+    }
+    if(['editParticipant','removeParticipant','rotateCode','recordInvitation'].includes(action)){
+      const p=root.people[input.personId];if(!p)fault('not-found','Participante não encontrado.');
+      if(action==='editParticipant'){
+        draft();const data=validatePerson(input.person);if(Object.values(root.people).some(x=>x.id!==p.id&&nameKey(x.name)===nameKey(data.name)))fault('already-exists','Esse nome já está na lista.');
+        Object.assign(p,data);changes.push({ref:ticketRef(id,p.ticketKey),type:'set',data:makeTicket(root,p)});logAction(root,'participante_atualizado',p.id);
+      }
+      if(action==='removeParticipant'){
+        draft();delete root.people[p.id];root.restrictions=root.restrictions.filter(rule=>rule.from!==p.id&&rule.to!==p.id);changes.push({ref:ticketRef(id,p.ticketKey),type:'delete'});publicChanged=true;logAction(root,'participante_removido',p.id);
+      }
+      if(action==='recordInvitation'){p.invitationOpenedAt=serverTimestamp();logAction(root,'convite_preparado_whatsapp',p.id);}
+      if(action==='rotateCode'){
+        const oldRef=ticketRef(id,p.ticketKey),old=await tx.get(oldRef);let code;do{code=newCode();}while(Object.values(root.people).some(x=>x.code===code));p.code=code;p.ticketKey=await ticketId(id,code);p.invitationOpenedAt=null;
+        changes.push({ref:oldRef,type:'update',data:{state:'revoked',recipientId:'',recipientName:'',recipientWish:'',updatedAt:serverTimestamp()}});
+        const next=makeTicket(root,p,root.status==='open'?'ready':'draft');next.revealedAt=old.exists()?old.data().revealedAt:null;
+        changes.push({ref:ticketRef(id,p.ticketKey),type:'set',data:next});logAction(root,'codigo_substituido',p.id);
+      }
+    }
+    if(action==='saveRestrictions'){
+      draft();if(!Array.isArray(input.restrictions)||input.restrictions.length>2000)fault('invalid-argument','Regras inválidas ou em quantidade excessiva.');
+      const seen=new Set();root.restrictions=input.restrictions.map(pair=>{if(!Array.isArray(pair)||pair.length!==2||!root.people[pair[0]]||!root.people[pair[1]]||pair[0]===pair[1]||seen.has(JSON.stringify(pair)))fault('invalid-argument','Combinação proibida inválida.');seen.add(JSON.stringify(pair));return{from:pair[0],to:pair[1]};});logAction(root,'regras_atualizadas');
+    }
+    if(action==='openDraw'){
+      draft();const people=Object.values(root.people);if(people.length<2)fault('failed-precondition','Cadastre pelo menos duas pessoas.');
+      const pairs=drawPairs(people,root.restrictions.map(p=>[p.from,p.to]));if(!pairs)fault('failed-precondition','As regras não permitem um sorteio completo. Ajuste as combinações proibidas.');
+      const tickets=await Promise.all(people.map(p=>tx.get(ticketRef(id,p.ticketKey))));root.pairs=pairs;root.status='open';root.openedAt=serverTimestamp();
+      people.forEach((p,i)=>{if(!tickets[i].exists())fault('failed-precondition','Um convite não foi encontrado. Atualize o gerenciador.');const data=makeTicket(root,p,'ready');data.createdAt=tickets[i].data().createdAt;changes.push({ref:ticketRef(id,p.ticketKey),type:'set',data});});
+      publicChanged=true;logAction(root,'sorteio_liberado');
+    }
+    tx.set(ref,root);if(publicChanged)tx.set(eventRef(id),publicData(root));
+    for(const change of changes){if(change.type==='delete')tx.delete(change.ref);else if(change.type==='update')tx.update(change.ref,change.data);else tx.set(change.ref,change.data);}
+    return root.revision;
+  });
+  const fresh=await confirmedAdminRoot(ref,expectedRevision);return adminView(fresh.data(),key);
+}
+async function directApi(action,input={}){
+  try{
+    if(action==='createEvent')return await createDirect(input);
+    const id=requireEventId(input.eventId);
+    if(action==='getPublic'){const snapshot=await getDocFromServer(eventRef(id));if(!snapshot.exists())fault('not-found','Evento não encontrado. Confira o link do convite.');return publicView(snapshot.data());}
+    if(action==='getAdmin'){const snapshot=await confirmedAdminRoot(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');return adminView(snapshot.data(),input.adminKey,true);}
+    if(action==='enter'||action==='reveal'){
+      const key=await ticketId(id,input.code),ref=ticketRef(id,key);
+      if(action==='enter'){
+        const[snapshot,publicSnap]=await Promise.all([getDocFromServer(ref),getDocFromServer(eventRef(id))]);
+        if(!snapshot.exists()||snapshot.data().state==='revoked')fault('permission-denied','Código não reconhecido. Confira o convite recebido.');
+        return{event:publicView(publicSnap.data()),person:{id:snapshot.data().personId,name:snapshot.data().personName,revealedAt:iso(snapshot.data().revealedAt)}};
+      }
+      let publicEvent,completedSnapshot=null;
+      try{
+        publicEvent=await runTransaction(db,async tx=>{
+          const[snapshot,publicSnap]=await Promise.all([tx.get(ref),tx.get(eventRef(id))]);
+          if(!snapshot.exists()||snapshot.data().state==='revoked')fault('permission-denied','Código não reconhecido. Confira o convite recebido.');
+          if(!publicSnap.exists()||publicSnap.data().status!=='open'||snapshot.data().state!=='ready')fault('failed-precondition','O organizador ainda não liberou o sorteio.');
+          if(!snapshot.data().revealedAt)tx.update(ref,{revealedAt:serverTimestamp()});return publicView(publicSnap.data());
+        });
+      }catch(error){
+        // Em acessos simultâneos, a regra pode recusar a segunda gravação da
+        // data antes da repetição automática. Releia o resultado já confirmado.
+        if(error.code!=='permission-denied')throw error;
+        const[latest,publicSnap]=await Promise.all([getDocFromServer(ref),getDocFromServer(eventRef(id))]);
+        if(!latest.exists()||latest.data().state!=='ready'||!latest.data().revealedAt||!publicSnap.exists()||publicSnap.data().status!=='open')throw error;
+        completedSnapshot=latest;publicEvent=publicView(publicSnap.data());
+      }
+      const result=(completedSnapshot||await getDocFromServer(ref)).data();return{giverName:result.personName,recipient:{name:result.recipientName,wish:result.recipientWish},revealedAt:iso(result.revealedAt),event:publicEvent};
+    }
+    if(!['saveSettings','addParticipant','editParticipant','removeParticipant','saveRestrictions','openDraw','recordInvitation','rotateCode'].includes(action))fault('invalid-argument','Operação desconhecida.');
+    return await managerMutation(action,input);
+  }catch(error){
+    if(['enter','reveal'].includes(action)&&error.code==='permission-denied')fault('permission-denied','Código inválido ou substituído. Confira o convite mais recente.');
+    throw error;
+  }
+}
+
+const ACCESS_KEY='entre-amigos.firestore-acesso-v2',PENDING_KEY='entre-amigos.firestore-criacao-v2';
+let event=null,adminKey='',busy=false,editingId=null,settingsDirty=false,stopWatching=null,waitingView=null;
+function watch(){if(stopWatching)stopWatching();stopWatching=observeAdmin(adminKey,view=>{if(!event||view.id!==event.id||view.revision<event.revision)return;if(busy){waitingView=view;return;}event=view;render();status('Sincronizado com o Firestore.');},error=>status(errorMessage(error),true));}
+function getSettings(){return{name:$('eventName').value.trim(),minCents:Math.round(Number($('minimum').value)*100),date:$('eventDate').value,time:$('eventTime').value,location:$('eventLocation').value.trim(),notes:$('eventNotes').value.trim(),participantUrl:$('participantUrl').value.trim()};}
+function fillSettings(){if(!event||settingsDirty)return;const s=event.settings;$('eventName').value=s.name;$('minimum').value=(s.minCents/100).toFixed(2);$('eventDate').value=s.date;$('eventTime').value=s.time;$('eventLocation').value=s.location;$('eventNotes').value=s.notes;$('participantUrl').value=s.participantUrl;}
+function manageLink(){const url=new URL(location.href);url.hash=new URLSearchParams({evento:event.id,chave:adminKey}).toString();return url.href;}
+function saveAccess(){const value={eventId:event.id,adminKey};location.hash=new URLSearchParams({evento:event.id,chave:adminKey}).toString();putLocal(ACCESS_KEY,value);$('privateLink').value=manageLink();}
+function applyLocks(){
+  const locked=!!event&&event.status!=='draft';$('eventFields').disabled=busy||locked;$('personFields').disabled=busy||locked;
+  $('rulesFields').disabled=busy||locked||!event||event.people.length<2;$('settingsSubmit').disabled=busy||locked;
+  for(const control of document.querySelectorAll('[data-share-link]'))control.disabled=busy||!event||event.people.length<2;
+  if(!busy){$('settingsSubmit').textContent=event?'Salvar detalhes':'Criar amigo secreto';$('personSubmit').textContent=editingId?'Salvar alteração':'Cadastrar participante';}
+  $('lockNote').hidden=!locked;$('createHint').hidden=!!event;$('sharingHint').hidden=locked;
+}
+
+async function task(button,operation){if(busy)return;busy=true;applyLocks();const previous=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Salvando…';}try{await operation();status('Atualizado no Firebase às '+new Date().toLocaleTimeString('pt-BR'));}catch(error){status('Não foi possível salvar',true);toast(errorMessage(error),true);}finally{busy=false;if(waitingView&&event&&waitingView.id===event.id&&waitingView.revision>=event.revision){event=waitingView;waitingView=null;render();}if(button){button.textContent=previous;button.disabled=false;}applyLocks();}}
+function button(label,action,cls=''){const node=el('button','btn small '+cls,label);node.type='button';node.addEventListener('click',action);return node;}
+function cancelEdit(){$('personForm').reset();editingId=null;$('personSubmit').textContent='Cadastrar participante';$('cancelEdit').hidden=true;}
+function render(){
+  const exists=!!event;$('dashboard').hidden=!exists;$('recoveryCard').hidden=!exists;$('newEvent').hidden=!exists;$('mainTitle').textContent=exists?event.settings.name:'Organize uma boa surpresa.';$('stageBadge').textContent=exists?(event.status==='open'?'Sorteio disponível':event.people.length>=2?'Pronto para compartilhar':'Cadastre pelo menos 2 pessoas'):'Sem login e sem cadastro';$('settingsSubmit').textContent=exists?'Salvar detalhes':'Criar amigo secreto';
+  if(!exists){$('personalLinkBox').hidden=true;$('whatsappFallback').hidden=true;applyLocks();return;}
+  fillSettings();$('privateLink').value=manageLink();$('peopleCount').textContent=event.people.length+' / 100';$('emptyPeople').hidden=event.people.length>0;$('peopleList').replaceChildren();
+  for(const person of event.people){
+    const card=el('div','person'),top=el('div','person-top'),info=el('div');info.append(el('div','person-name',person.name),el('div','person-meta','WhatsApp: +'+person.phone));if(person.wish)info.append(el('div','person-meta','Dica: '+person.wish));
+    top.append(info,el('span','person-status'+(person.revealedAt?' done':''),person.revealedAt?'Já revelou':person.invitationOpenedAt?'Convite preparado':'Aguardando convite'));card.append(top,el('div','person-meta','Link individual criado. A pessoa não precisa digitar código.'));
+    const actions=el('div','person-actions');const whatsapp=button('WhatsApp',()=>invite(person),'primary'),copy=button('Copiar link',()=>copyInvitation(person));whatsapp.dataset.shareLink='';copy.dataset.shareLink='';actions.append(whatsapp,copy);
+    if(event.status==='draft')actions.append(button('Editar',()=>{editingId=person.id;$('personName').value=person.name;$('personPhone').value=person.phone;$('personWish').value=person.wish;$('personSubmit').textContent='Salvar alteração';$('cancelEdit').hidden=false;$('personName').focus();}),button('Remover',()=>{if(!confirm('Remover '+person.name+' da lista? As regras que incluem essa pessoa também serão removidas.'))return;task(null,async()=>{event=await adminApi('removeParticipant',{personId:person.id});cancelEdit();render();});},'danger'));
+    actions.append(button('Trocar link',()=>{if(!confirm('O link atual de '+person.name+' deixará de funcionar. O resultado do sorteio continuará o mesmo. Gerar outro link?'))return;task(null,async()=>{event=await adminApi('rotateCode',{personId:person.id});$('personalLinkBox').hidden=true;$('whatsappFallback').hidden=true;render();toast('Link substituído. Envie um novo convite.');});}));card.append(actions);$('peopleList').append(card);
+  }
+  const revealed=event.people.filter(p=>p.revealedAt).length;$('revealedCount').textContent=revealed+' de '+event.people.length;$('progressFill').style.width=(event.people.length?revealed/event.people.length*100:0)+'%';$('progress').setAttribute('aria-valuenow',String(revealed));$('progress').setAttribute('aria-valuemax',String(event.people.length));
+  for(const select of [$('ruleFrom'),$('ruleTo')]){const old=select.value;select.replaceChildren(new Option('Selecione',''));event.people.forEach(p=>select.add(new Option(p.name,p.id)));if(event.people.some(p=>p.id===old))select.value=old;}
+  $('rulesList').replaceChildren();for(const [index,pair]of event.restrictions.entries()){
+    const from=event.people.find(p=>p.id===pair[0]),to=event.people.find(p=>p.id===pair[1]),row=el('div','rule-row');row.append(el('span','',from.name+' não tira '+to.name));
+    if(event.status==='draft')row.append(button('Remover',()=>task(null,async()=>{event=await adminApi('saveRestrictions',{restrictions:event.restrictions.filter((_,i)=>i!==index)});render();})));$('rulesList').append(row);
+  }
+  const labels={evento_criado:'Evento criado',detalhes_atualizados:'Detalhes atualizados',participante_cadastrado:'Participante cadastrado',participante_atualizado:'Participante atualizado',participante_removido:'Participante removido',codigo_substituido:'Link pessoal substituído',convite_preparado_whatsapp:'Convite individual preparado',regras_atualizadas:'Regras atualizadas',sorteio_liberado:'Sorteio liberado',resultado_revelado:'Resultado revelado'};
+  $('auditList').replaceChildren();for(const record of [...event.audit].reverse().slice(0,25)){const item=el('li'),person=event.people.find(p=>p.id===record.personId);item.append(el('strong','',(labels[record.action]||record.action)+(person?' · '+person.name:'')),document.createTextNode(timeLabel(record.at)));$('auditList').append(item);}
+  applyLocks();
+}
+function adminApi(action,payload={}){return api(action,{eventId:event.id,adminKey,...payload});}
+function participantLink(person){
+  const url=new URL(event.settings.participantUrl);url.searchParams.set('evento',event.id);
+  // A credencial individual fica no fragmento, não nos parâmetros enviados ao GitHub.
+  url.hash=new URLSearchParams({convite:person.code.replace(/-/g,'')}).toString();return url.href;
+}
+function invitationMessage(person){
+  const s=event.settings,lines=['🎁 '+s.name,'','Olá, '+person.name+'! Você está no nosso amigo secreto.','','Toque no seu link pessoal para descobrir quem você vai presentear:',participantLink(person),'','💰 Valor mínimo do presente: '+money(s.minCents)];
+  if(s.date)lines.push('📅 Dia da troca: '+dateLabel(s.date)+(s.time?' às '+s.time:''));if(s.location)lines.push('📍 Local: '+s.location);if(s.notes)lines.push('📝 Combinados: '+s.notes);
+  lines.push('','Seu link é pessoal. Guarde para consultar o mesmo resultado depois.');return lines.join('\n');
+}
+async function prepareInvitation(personId){
+  event=await adminApi('getAdmin');
+  if(event.people.length<2)fault('failed-precondition','Cadastre pelo menos duas pessoas antes de compartilhar os convites.');
+  if(event.status==='draft'){
+    if(settingsDirty){event=await adminApi('saveSettings',{settings:getSettings()});settingsDirty=false;}
+    try{event=await adminApi('openDraw');}
+    catch(error){const fresh=await adminApi('getAdmin');if(fresh.status!=='open')throw error;event=fresh;}
+    cancelEdit();
+  }
+  event=await adminApi('recordInvitation',{personId});render();
+  const person=event.people.find(p=>p.id===personId);if(!person)fault('not-found','Participante não encontrado.');return person;
+}
+async function copyInvitation(person){
+  if(busy)return;
+  await task(null,async()=>{
+    const current=await prepareInvitation(person.id),url=participantLink(current);
+    $('lastPersonalLinkLabel').textContent='Link pessoal de '+current.name;$('lastPersonalLink').value=url;
+    if(await copyText(url)){ $('personalLinkBox').hidden=true;toast('Link pessoal de '+current.name+' copiado.'); }
+    else{$('personalLinkBox').hidden=false;$('lastPersonalLink').focus();$('lastPersonalLink').select();toast('Selecione e copie o link pessoal exibido abaixo.');}
+  });
+}
+async function invite(person){
+  if(busy)return;
+  const popup=window.open('about:blank','_blank');if(popup)popup.opener=null;
+  await task(null,async()=>{
+    try{
+      const current=await prepareInvitation(person.id),url='https://wa.me/'+current.phone+'?text='+encodeURIComponent(invitationMessage(current));
+      if(popup)popup.location.replace(url);else{$('whatsappFallback').href=url;$('whatsappFallback').hidden=false;toast('Seu navegador bloqueou a aba. Toque em “Abrir convite no WhatsApp”.');}
+    }catch(error){if(popup)popup.close();throw error;}
+  });
+}
+
+$('eventForm').addEventListener('input',()=>{settingsDirty=true;});
+$('eventForm').addEventListener('submit',e=>{e.preventDefault();if(!$('eventForm').reportValidity())return;task($('settingsSubmit'),async()=>{
+  if(event)event=await adminApi('saveSettings',{settings:getSettings()});else{let creationKey=getLocal(PENDING_KEY);if(typeof creationKey!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(creationKey)){creationKey=randomKey();putLocal(PENDING_KEY,creationKey);}const result=await api('createEvent',{settings:getSettings(),creationKey});event=result.event;adminKey=result.adminKey;removeLocal(PENDING_KEY);saveAccess();watch();}
+  settingsDirty=false;render();toast('Evento salvo no Firebase.');
+});});
+$('personForm').addEventListener('submit',e=>{e.preventDefault();if(!event||!$('personForm').reportValidity())return;const person={name:$('personName').value,phone:$('personPhone').value,wish:$('personWish').value};task($('personSubmit'),async()=>{event=await adminApi(editingId?'editParticipant':'addParticipant',{personId:editingId,person});cancelEdit();render();toast('Participante salvo no Firebase.');});});
+$('cancelEdit').addEventListener('click',cancelEdit);
+$('ruleForm').addEventListener('submit',e=>{e.preventDefault();if(!event)return;const from=$('ruleFrom').value,to=$('ruleTo').value;if(!from||!to)return;if(from===to){toast('Ninguém tira o próprio nome. Essa regra já está garantida.',true);return;}const restrictions=event.restrictions.map(p=>[...p]),extra=[[from,to]];if($('mutualRule').checked)extra.push([to,from]);for(const pair of extra)if(!restrictions.some(p=>p[0]===pair[0]&&p[1]===pair[1]))restrictions.push(pair);task(null,async()=>{event=await adminApi('saveRestrictions',{restrictions});render();});});
+$('copyPrivateLink').addEventListener('click',async()=>{if(await copyText(manageLink()))toast('Link privado copiado. Guarde com você.');else{$('privateLink').select();toast('Selecione e copie o link manualmente.',true);}});
+$('refreshButton').addEventListener('click',()=>task($('refreshButton'),async()=>{event=await adminApi('getAdmin');render();}));
+$('newEvent').addEventListener('click',()=>{if(busy||!confirm('O evento atual continuará salvo no Firebase. Guarde seu link privado antes de criar outro. Começar um novo evento?'))return;if(stopWatching){stopWatching();stopWatching=null;}waitingView=null;$('bootError').hidden=true;event=null;adminKey='';settingsDirty=false;editingId=null;removeLocal(ACCESS_KEY);removeLocal(PENDING_KEY);history.replaceState(null,'',location.pathname+location.search);$('eventForm').reset();$('participantUrl').value=new URL('participante.html',location.href).href;cancelEdit();render();status('Pronto para criar outro evento.');});
+async function restore(){
+  const hash=new URLSearchParams(location.hash.slice(1)),saved=getLocal(ACCESS_KEY);const access=hash.has('evento')?{eventId:hash.get('evento'),adminKey:hash.get('chave')}:saved;
+  $('participantUrl').value=new URL('participante.html',location.href).href;render();
+  if(!access){status('Pronto para criar seu evento.');return;}
+  if(!/^[a-f0-9]{24}$/.test(access.eventId||'')||!/^[A-Za-z0-9_-]{43}$/.test(access.adminKey||'')){showBootError('O link privado está incompleto ou inválido. Abra o link completo do gerenciador.');$('eventFields').disabled=true;return;}
+  adminKey=access.adminKey;try{status('Buscando evento no Firebase…');event=await api('getAdmin',access);saveAccess();render();watch();status('Evento recuperado do Firestore.');}catch(error){showBootError(errorMessage(error));$('eventFields').disabled=true;$('newEvent').hidden=false;}
+}
+restore().catch(error=>showBootError(errorMessage(error)));
+window.addEventListener('pagehide',()=>{if(stopWatching)stopWatching();});
+
+window.addEventListener('pageshow',e=>{if(e.persisted&&event)watch();});
+
+</script></body></html>
+
