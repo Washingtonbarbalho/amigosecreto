@@ -43,6 +43,15 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
 (async()=>{
   const env=await initializeTestEnvironment({projectId,firestore:{host,port:Number(portString)}});await env.clearFirestore();
   const viewer=env.unauthenticatedContext().firestore(),controller=page('index.html','https://exemplo.github.io/amigos/index.html'),api=controller.w.__api;
+  let verifiedSnapshots=0;
+  async function invariant(creds){
+    const root=(await sdk.getDocFromServer(sdk.doc(viewer,'amigos_direto_admin',creds.adminKey))).data(),ids=Object.keys(root.people).sort(),givers=Object.keys(root.pairs).sort(),receivers=Object.values(root.pairs).sort();
+    if(root.status==='draft'){assert.deepEqual(givers,[]);return root;}
+    assert.deepEqual(givers,ids,'Pessoa sem destinatário');assert.equal(new Set(receivers).size,ids.length,'Destinatário repetido');assert.deepEqual(receivers,ids,'Pessoa não sorteada');
+    for(const id of ids){assert.notEqual(root.pairs[id],id,'Autoatribuição');assert(!root.restrictions.some(p=>p.from===id&&p.to===root.pairs[id]),'Restrição desrespeitada');}
+    const tickets=await Promise.all(ids.map(id=>sdk.getDocFromServer(sdk.doc(viewer,'amigos_direto_eventos',creds.eventId,'convites',root.people[id].ticketKey))));
+    tickets.forEach((snap,i)=>{assert(snap.exists(),'Convite não gravado');const ticket=snap.data(),id=ids[i],target=root.people[root.pairs[id]];assert.equal(ticket.state,'ready');assert.equal(ticket.personId,id);assert.equal(ticket.recipientId,target.id);assert.equal(ticket.recipientName,target.name);assert.equal(ticket.recipientWish,target.wish);});verifiedSnapshots++;return root;
+  }
   const panelKey=crypto.randomBytes(32).toString('base64url'),creationKey=crypto.randomBytes(32).toString('base64url');
   const first=await api('createEvent',{creationKey,panelKey,settings:config}),creds={eventId:first.event.id,adminKey:first.adminKey};
   const second=await api('createEvent',{creationKey:crypto.randomBytes(32).toString('base64url'),panelKey,settings:{...config,name:'Outro encontro'}});
@@ -59,18 +68,18 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   await assertFails(sdk.deleteDoc(sdk.doc(viewer,'amigos_direto_links',oldKey)));
   await assertFails(sdk.getDocs(sdk.collection(viewer,'amigos_direto_paineis')));
   await assertFails(sdk.getDocs(sdk.collection(viewer,'amigos_direto_admin')));
-  await api('openDraw',creds);const giver=group.people[1];
+  await api('openDraw',creds);await invariant(creds);const giver=group.people[1];
   const seen=await api('reveal',{eventId:creds.eventId,code:giver.code}),same=await api('reveal',{eventId:creds.eventId,code:giver.code});assert.equal(same.revealedAt,seen.revealedAt);assert.equal(same.recipient.name,seen.recipient.name);
   const rootRef=sdk.doc(viewer,'amigos_direto_admin',creds.adminKey),raw=(await sdk.getDoc(rootRef)).data(),targetId=raw.pairs[giver.id];
   await assert.rejects(api('removeParticipant',{...creds,personId:targetId}),error=>error.message.includes('resultado revelado'));
   const corrected=await api('editParticipant',{...creds,personId:targetId,person:{name:'Nome corrigido',phone:'88999996666',wish:'Nova dica'}});
-  assert(corrected.people.some(p=>p.name==='Nome corrigido'));
+  assert(corrected.people.some(p=>p.name==='Nome corrigido'));await invariant(creds);
   const correctedResult=await api('reveal',{eventId:creds.eventId,code:giver.code});assert.equal(correctedResult.recipient.name,'Nome corrigido');assert.equal(correctedResult.revealedAt,seen.revealedAt);
-  const settings=await api('saveSettings',{...creds,settings:{...config,name:'Encontro editado',minCents:9900}});assert.equal(settings.settings.minCents,9900);
-  const rotated=await api('rotateCode',{...creds,personId:giver.id}),newCode=rotated.people.find(p=>p.id===giver.id).code;
+  const settings=await api('saveSettings',{...creds,settings:{...config,name:'Encontro editado',minCents:9900}});assert.equal(settings.settings.minCents,9900);await invariant(creds);
+  const rotated=await api('rotateCode',{...creds,personId:giver.id}),newCode=rotated.people.find(p=>p.id===giver.id).code;await invariant(creds);
   await assert.rejects(api('enter',{eventId:creds.eventId,code:giver.code}));const afterRotation=await api('reveal',{eventId:creds.eventId,code:newCode});assert.equal(afterRotation.recipient.name,'Nome corrigido');assert.equal(afterRotation.revealedAt,seen.revealedAt);
   // Inclusão compatível conserva as arestas já reveladas.
-  const expanded=await api('addParticipant',{...creds,person:{name:'Convidado adicional',phone:'88999997777',wish:''}});assert.equal(expanded.people.length,5);assert.equal((await api('reveal',{eventId:creds.eventId,code:newCode})).recipient.name,'Nome corrigido');
+  const expanded=await api('addParticipant',{...creds,person:{name:'Convidado adicional',phone:'88999997777',wish:''}});assert.equal(expanded.people.length,5);await invariant(creds);assert.equal((await api('reveal',{eventId:creds.eventId,code:newCode})).recipient.name,'Nome corrigido');
   const currentRoot=(await sdk.getDoc(rootRef)).data();const currentTicket=sdk.doc(viewer,'amigos_direto_eventos',creds.eventId,'convites',currentRoot.people[giver.id].ticketKey);
   await assertFails(sdk.updateDoc(currentTicket,{recipientName:'Resultado fraudado'}));await assertFails(sdk.updateDoc(currentTicket,{revealedAt:sdk.serverTimestamp()}));
   await assertFails(sdk.getDocs(sdk.collection(viewer,'amigos_direto_eventos',creds.eventId,'convites')));await assertFails(sdk.getDoc(sdk.doc(viewer,'amigos_direto_vinculos',creds.eventId)));
@@ -85,7 +94,7 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   assert.equal((await api('getPanel',{panelKey})).events.length,1);await assert.rejects(api('createEvent',{creationKey,panelKey,settings:config}));await assert.rejects(api('enter',{eventId:creds.eventId,code:newCode}));
   // Caso sem nenhum slot livre: preservar todos os resultados bloqueia uma inclusão.
   let pair=second.event;for(let i=0;i<2;i++)pair=await api('addParticipant',{eventId:pair.id,adminKey:second.adminKey,person:{name:'Dupla '+i,phone:'88999998888',wish:''}});
-  await api('openDraw',{eventId:pair.id,adminKey:second.adminKey});for(const p of pair.people)await api('reveal',{eventId:pair.id,code:p.code});
+  await api('openDraw',{eventId:pair.id,adminKey:second.adminKey});for(const p of pair.people)await api('reveal',{eventId:pair.id,code:p.code});await invariant({eventId:pair.id,adminKey:second.adminKey});
   await assert.rejects(api('addParticipant',{eventId:pair.id,adminKey:second.adminKey,person:{name:'Não cabe',phone:'88999999999',wish:''}}));
   console.log('PASS serviço: vários eventos, reserva sem reutilização sob colisão forçada, edição compatível, bloqueio de mudanças incompatíveis, regeneração e exclusão física do evento.');
   // Compatibilidade: evento anterior sem reserva, painel ou rastreador de links.
@@ -107,12 +116,42 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   // Limite real: regras precisam aceitar 100 tickets no mesmo commit sem exceder chamadas.
   const big=await api('createEvent',{creationKey:crypto.randomBytes(32).toString('base64url'),settings:{...config,name:'Turma de 100'}}),bc={eventId:big.event.id,adminKey:big.adminKey};
   let hundred=big.event;for(let i=0;i<100;i++)hundred=await api('addParticipant',{...bc,person:{name:'Convidado '+String(i).padStart(3,'0'),phone:'88999993333',wish:''}});
-  hundred=await api('openDraw',bc);assert.equal(hundred.people.length,100);
+  hundred=await api('openDraw',bc);assert.equal(hundred.people.length,100);await invariant(bc);
+  const allResults=[];for(let start=0;start<hundred.people.length;start+=20)allResults.push(...await Promise.all(hundred.people.slice(start,start+20).map(p=>api('reveal',{eventId:bc.eventId,code:p.code}))));
+  assert.equal(new Set(allResults.map(r=>r.recipient.name)).size,100);assert.deepEqual(allResults.map(r=>r.recipient.name).sort(),Array.from(hundred.people,p=>p.name).sort());allResults.forEach((r,i)=>assert.notEqual(r.recipient.name,hundred.people[i].name));
   const concurrent=await Promise.all(Array.from({length:4},()=>api('reveal',{eventId:bc.eventId,code:hundred.people[0].code})));assert(concurrent.every(result=>result.revealedAt===concurrent[0].revealedAt&&result.recipient.name===concurrent[0].recipient.name));
   const free=hundred.people.find(p=>p.name!==concurrent[0].recipient.name&&p.id!==hundred.people[0].id);
-  const shrunk=await api('removeParticipant',{...bc,personId:free.id});assert.equal(shrunk.people.length,99);assert.equal((await api('reveal',{eventId:bc.eventId,code:hundred.people[0].code})).recipient.name,concurrent[0].recipient.name);
+  await assert.rejects(api('removeParticipant',{...bc,personId:free.id}));await invariant(bc);assert.equal((await api('reveal',{eventId:bc.eventId,code:hundred.people[0].code})).recipient.name,concurrent[0].recipient.name);
   await api('deleteEvent',bc);await env.withSecurityRulesDisabled(async context=>assert.equal((await sdk.getDocs(sdk.collection(context.firestore(),'amigos_direto_eventos',bc.eventId,'convites'))).size,0));
-  console.log('PASS compatibilidade/carga: convite antigo de 16 caracteres, importação no painel, troca preservando data, 100 membros, revelações simultâneas e exclusão compatível.');
+  console.log('PASS compatibilidade/carga: convite antigo de 16 caracteres, importação no painel, troca preservando data, 100 membros, revelações simultâneas e bloqueio de exclusão incompatível.');
+  // Falha atômica: restrições insolúveis não podem salvar um sorteio parcial.
+  const restricted=await api('createEvent',{creationKey:crypto.randomBytes(32).toString('base64url'),settings:{...config,name:'Restrições'}}),rc={eventId:restricted.event.id,adminKey:restricted.adminKey};
+  let restrictedGroup=restricted.event;for(let i=0;i<4;i++)restrictedGroup=await api('addParticipant',{...rc,person:{name:'Regra '+i,phone:'88999994444',wish:''}});
+  const openings=await Promise.allSettled([api('openDraw',rc),api('openDraw',rc)]);assert(openings.some(r=>r.status==='fulfilled'));for(const result of openings)if(result.status==='rejected')assert(['permission-denied','aborted'].includes(result.reason.code));const beforeRules=await invariant(rc),blocked=restrictedGroup.people[0];
+  await assert.rejects(api('saveRestrictions',{...rc,restrictions:restrictedGroup.people.filter(p=>p.id!==blocked.id).map(p=>[blocked.id,p.id])}));
+  const afterRules=await invariant(rc);assert.equal(afterRules.revision,beforeRules.revision);assert.deepEqual(afterRules.pairs,beforeRules.pairs);assert.deepEqual(afterRules.restrictions,beforeRules.restrictions);
+  // Um convite não permite trocar o próprio destinatário. As regras também
+  // rejeitam mapas duplicados/incompletos mesmo numa escrita administrativa.
+  const firstPerson=restrictedGroup.people[0],ticketRef=sdk.doc(viewer,'amigos_direto_eventos',rc.eventId,'convites',beforeRules.people[firstPerson.id].ticketKey);
+  await assertFails(sdk.updateDoc(ticketRef,{recipientId:firstPerson.id,recipientName:firstPerson.name}));
+  const rootPrivate=sdk.doc(viewer,'amigos_direto_admin',rc.adminKey),ids=Object.keys(beforeRules.people),duplicate={...beforeRules.pairs,[ids[0]]:beforeRules.pairs[ids[1]]},missing={...beforeRules.pairs};delete missing[ids[0]];
+  for(const pairs of [duplicate,missing])await assertFails(sdk.updateDoc(rootPrivate,{pairs,revision:beforeRules.revision+1,updatedAt:sdk.serverTimestamp()}));
+  const invalidBatch=sdk.writeBatch(viewer);invalidBatch.update(rootPrivate,{pairs:Object.fromEntries(ids.map(id=>[id,id])),revision:beforeRules.revision+1,updatedAt:sdk.serverTimestamp()});invalidBatch.update(ticketRef,{recipientId:firstPerson.id,recipientName:firstPerson.name,updatedAt:sdk.serverTimestamp()});await assertFails(invalidBatch.commit());
+  assert.deepEqual((await invariant(rc)).pairs,beforeRules.pairs);
+  // Corrida: se a revelação ganhar, a exclusão é bloqueada. Se a exclusão ganhar,
+  // o resultado ainda não visto é recalculado. O resultado retornado deve coincidir
+  // com o mapeamento final em ambos os casos.
+  for(let iteration=0;iteration<6;iteration++){
+    const race=await api('createEvent',{creationKey:crypto.randomBytes(32).toString('base64url'),settings:{...config,name:'Concorrência '+iteration}}),raceCreds={eventId:race.event.id,adminKey:race.adminKey};
+    let raceGroup=race.event;for(let i=0;i<4;i++)raceGroup=await api('addParticipant',{...raceCreds,person:{name:'Corrida '+i,phone:'88999995555',wish:''}});
+    raceGroup=await api('openDraw',raceCreds);const initial=await invariant(raceCreds),giver=raceGroup.people[0],target=initial.pairs[giver.id];
+    const outcomes=await Promise.allSettled([api('reveal',{eventId:raceCreds.eventId,code:giver.code}),api('removeParticipant',{...raceCreds,personId:target})]);
+    assert.equal(outcomes[0].status,'fulfilled');const final=await invariant(raceCreds),seen=outcomes[0].value;
+    assert.equal(final.people[final.pairs[giver.id]].name,seen.recipient.name);
+    if(outcomes[1].status==='rejected'){assert(outcomes[1].reason.code==='permission-denied'||outcomes[1].reason.message.includes('resultado revelado'));assert.equal(Object.keys(final.people).length,4);}else assert.equal(Object.keys(final.people).length,3);
+    const repeat=await api('reveal',{eventId:raceCreds.eventId,code:giver.code});assert.equal(repeat.recipient.name,seen.recipient.name);assert.equal(repeat.revealedAt,seen.revealedAt);await api('deleteEvent',raceCreds);
+  }
+  console.log('PASS banco: '+verifiedSnapshots+' estados conferidos, 100 resultados únicos, nenhum nome próprio/ausente, falha atômica e corridas de revelação/exclusão.');
   // Interface: tela vazia, modais, card salvo e recuperação sem armazenamento local.
   const owner=page('index.html','https://exemplo.github.io/amigos/index.html'),$=id=>owner.d.getElementById(id);
   await until(()=>!$('newEvent').disabled);assert.equal(owner.d.querySelectorAll('.event-card').length,0);assert.equal($('emptyEvents').hidden,false);
@@ -130,4 +169,4 @@ const config={name:'Teste Firestore direto',minCents:7500,date:'2026-12-20',time
   [...owner.d.querySelector('.event-card').querySelectorAll('button')].find(b=>b.textContent==='Excluir').click();assert.equal($('confirmDialog').open,true);$('confirmProceed').click();await until(()=>owner.d.querySelectorAll('.event-card').length===0,'exclusão pelo card');await until(()=>g('authenticated').hidden,'link revogado ao excluir evento');
   console.log('PASS interface: criação em modal, membros em modal, cards persistentes, WhatsApp pessoal, retorno ao resultado e exclusão com invalidação imediata.');
   for(const p of pages){assert.deepEqual(p.errors,[]);p.w.dispatchEvent(new p.w.Event('pagehide'));p.dom.window.close();await sdk.terminate(p.db);await apps.deleteApp(p.app);}await env.cleanup();
-})().catch(error=>{console.error(error);process.exit(1);});
+})().catch(error=>{console.error(error);console.error('Últimas operações de teste:',JSON.stringify(pages.map(p=>p.calls.slice(-5))));process.exit(1);});

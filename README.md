@@ -83,3 +83,11 @@ npm test
 ```
 
 O conjunto usa exclusivamente o emulador no projeto fictício `demo-amigosecreto-painel`, com as regras deste repositório. Verifica vários eventos, persistência do painel, convites antigos, colisão de link forçada, exclusão física, edição compatível, bloqueios após revelação, troca de link sem novo resultado, 100 membros, acessos simultâneos e o fluxo dos HTMLs em DOM simulado. Não substitui revisão visual nos navegadores/celulares utilizados.
+
+## Verificação das regras do sorteio
+
+O teste `tests/sorteio-invariantes.test.cjs` executa as mesmas funções incluídas nos dois HTMLs e confere três condições independentes: cada pessoa tem um destinatário, ninguém recebe a si mesmo e o conjunto dos destinatários coincide exatamente com o conjunto dos participantes, sem repetições. Compara casos pequenos com um oráculo que enumera todas as permutações, testa todas as combinações de restrições para grupos de 2 a 4 pessoas e combinações de resultados fixos para 2 e 3 pessoas. Também percorre todos os tamanhos suportados, de 2 a 100. A aleatoriedade dos testes é reproduzível.
+
+A bateria inclui **13.850 cenários**, com **249.599 atribuições válidas conferidas**. No emulador, verifica os pares privados e cada convite após edições, inclusão de participante e substituição de link; revela todos os resultados de um grupo de 100 pessoas; rejeita tentativas de modificar o próprio destinatário, mapas duplicados/incompletos e restrições sem solução; e testa revelações concorrentes com exclusões. As falhas devem preservar o estado anterior integralmente. Em disputas simultâneas, o Firestore pode abortar uma das operações; o teste exige que a operação recusada não deixe mudanças parciais nem altere o resultado já revelado.
+
+Esses testes não leem nem alteram os eventos reais. Validam o código publicado e as regras do repositório em um banco simulado. As proteções do Firestore em produção dependem de essas regras estarem publicadas no console Firebase.
