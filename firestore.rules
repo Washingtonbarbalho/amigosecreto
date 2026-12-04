@@ -1,0 +1,143 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function eventIdOK(id) { return id.matches('^[a-f0-9]{24}$'); }
+    function keyOK(key) { return key.matches('^[A-Za-z0-9_-]{43}$'); }
+    function ownerPath(id) { return /databases/$(database)/documents/amigos_direto_vinculos/$(id); }
+    function rootPath(id) {
+      return /databases/$(database)/documents/amigos_direto_admin/$(getAfter(ownerPath(id)).data.adminKey);
+    }
+    function rootAfter(id) { return getAfter(rootPath(id)).data; }
+    // A prova de gerenciamento é a alteração, no mesmo commit, do documento
+    // cujo endereço secreto só aparece no link privado do organizador.
+    function managerCommit(id) {
+      let path = rootPath(id);
+      let next = getAfter(path).data;
+      return next.eventId == id && next.updatedAt == request.time
+        && ((!exists(path) && next.revision == 1)
+          || (exists(path) && next.revision == get(path).data.revision + 1));
+    }
+    function validSettings(s) {
+      return s.keys().hasAll(['name','minCents','date','time','location','notes','participantUrl'])
+        && s.keys().hasOnly(['name','minCents','date','time','location','notes','participantUrl'])
+        && s.name is string && s.name.size() > 0 && s.name.size() <= 80
+        && s.minCents is int && s.minCents >= 0 && s.minCents <= 100000000
+        && s.date is string && s.date.size() <= 10
+        && s.time is string && s.time.size() <= 5
+        && s.location is string && s.location.size() <= 200
+        && s.notes is string && s.notes.size() <= 500
+        && s.participantUrl is string && s.participantUrl.size() <= 2000;
+    }
+    function validRoot(d) {
+      return d.keys().hasAll(['schema','eventId','settings','status','people','restrictions','pairs','logs','revision','mutationId','mutationPersonId','mutationAction','createdAt','updatedAt','openedAt'])
+        && d.keys().hasOnly(['schema','eventId','settings','status','people','restrictions','pairs','logs','revision','mutationId','mutationPersonId','mutationAction','createdAt','updatedAt','openedAt'])
+        && d.schema == 2 && eventIdOK(d.eventId) && validSettings(d.settings)
+        && d.people is map && d.people.size() <= 100
+        && d.restrictions is list && d.restrictions.size() <= 2000
+        && d.pairs is map && d.logs is map && d.logs.size() <= 150
+        && d.revision is int && d.mutationId is string
+        && d.mutationAction is string && d.createdAt is timestamp
+        && d.updatedAt == request.time && d.status in ['draft','open'];
+    }
+    function unchangedOpenPerson(d) {
+      let changed = d.people.diff(resource.data.people).affectedKeys();
+      let pid = d.mutationPersonId;
+      return changed.size() == 0 || (pid is string && changed.hasOnly([pid])
+        && d.people[pid].diff(resource.data.people[pid]).affectedKeys().hasOnly(['code','ticketKey','invitationOpenedAt']));
+    }
+    match /amigos_direto_admin/{key} {
+      // Nunca listar nem consultar a coleção. O link privado é uma capacidade.
+      allow list, delete: if false;
+      allow get: if keyOK(key);
+      allow create: if keyOK(key) && validRoot(request.resource.data)
+        && request.resource.data.status == 'draft' && request.resource.data.people.size() == 0
+        && request.resource.data.pairs.size() == 0 && request.resource.data.revision == 1
+        && request.resource.data.createdAt == request.time
+        && !exists(ownerPath(request.resource.data.eventId))
+        && getAfter(ownerPath(request.resource.data.eventId)).data.adminKey == key;
+      allow update: if keyOK(key) && validRoot(request.resource.data)
+        && request.resource.data.eventId == resource.data.eventId
+        && get(ownerPath(resource.data.eventId)).data.adminKey == key
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.revision == resource.data.revision + 1
+        && (resource.data.status == 'draft'
+          || (request.resource.data.status == 'open'
+            && request.resource.data.settings == resource.data.settings
+            && request.resource.data.restrictions == resource.data.restrictions
+            && request.resource.data.pairs == resource.data.pairs
+            && request.resource.data.openedAt == resource.data.openedAt
+            && unchangedOpenPerson(request.resource.data)));
+    }
+    match /amigos_direto_vinculos/{id} {
+      allow read, update, delete: if false;
+      allow create: if eventIdOK(id)
+        && request.resource.data.keys().hasOnly(['eventId','adminKey','createdAt'])
+        && request.resource.data.eventId == id && keyOK(request.resource.data.adminKey)
+        && request.resource.data.createdAt == request.time
+        && !exists(/databases/$(database)/documents/amigos_direto_admin/$(request.resource.data.adminKey))
+        && getAfter(/databases/$(database)/documents/amigos_direto_admin/$(request.resource.data.adminKey)).data.eventId == id;
+    }
+    match /amigos_direto_eventos/{id} {
+      allow list, delete: if false;
+      allow get: if eventIdOK(id);
+      allow create, update: if eventIdOK(id) && managerCommit(id)
+        && request.resource.data.keys().hasOnly(['schema','id','settings','status','participantCount','createdAt','updatedAt','openedAt'])
+        && request.resource.data.schema == 2 && request.resource.data.id == id
+        && request.resource.data.settings == rootAfter(id).settings
+        && request.resource.data.status == rootAfter(id).status
+        && request.resource.data.participantCount == rootAfter(id).people.size()
+        && request.resource.data.createdAt == rootAfter(id).createdAt
+        && request.resource.data.openedAt == rootAfter(id).openedAt
+        && request.resource.data.updatedAt == request.time;
+      match /convites/{ticketKey} {
+        function validTicket(d) {
+          return ticketKey.matches('^[a-f0-9]{64}$')
+            && d.keys().hasOnly(['schema','eventId','personId','personName','state','recipientId','recipientName','recipientWish','revealedAt','createdAt','updatedAt'])
+            && d.schema == 2 && d.eventId == id && d.personId is string
+            && d.personName is string && d.personName.size() <= 50
+            && d.recipientId is string && d.recipientName is string && d.recipientName.size() <= 50
+            && d.recipientWish is string && d.recipientWish.size() <= 160
+            && d.state in ['draft','ready','revoked']
+            && (d.revealedAt == null || d.revealedAt is timestamp)
+            && d.createdAt is timestamp && d.updatedAt == request.time;
+        }
+        function ticketMatchesManager(d) {
+          let root = rootAfter(id);
+          let person = root.people[d.personId];
+          return person.ticketKey == ticketKey && d.personName == person.name
+            && ((d.state == 'draft' && root.status == 'draft'
+                && d.recipientId == '' && d.recipientName == '' && d.recipientWish == '')
+              || (d.state == 'ready' && root.status == 'open'
+                && d.recipientId == root.pairs[d.personId] && d.recipientId != d.personId
+                && d.recipientName == root.people[d.recipientId].name
+                && d.recipientWish == root.people[d.recipientId].wish));
+        }
+        // Somente o endereço derivado do código permite buscar este convite.
+        allow list: if false;
+        allow get: if ticketKey.matches('^[a-f0-9]{64}$')
+          && (resource == null || resource.data.state != 'revoked');
+        allow create: if managerCommit(id) && validTicket(request.resource.data)
+          && ticketMatchesManager(request.resource.data);
+        allow update: if
+          // O participante só pode registrar a primeira revelação.
+          (resource.data.state == 'ready' && resource.data.revealedAt == null
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revealedAt'])
+            && request.resource.data.revealedAt == request.time)
+          || (managerCommit(id) && validTicket(request.resource.data)
+            && request.resource.data.personId == resource.data.personId
+            && request.resource.data.revealedAt == resource.data.revealedAt
+            && ((request.resource.data.state == 'revoked'
+                && request.resource.data.recipientId == '' && request.resource.data.recipientName == '' && request.resource.data.recipientWish == ''
+                && rootAfter(id).people[resource.data.personId].ticketKey != ticketKey)
+              || (ticketMatchesManager(request.resource.data)
+                && (resource.data.state == 'draft'
+                  || (request.resource.data.recipientId == resource.data.recipientId
+                    && request.resource.data.recipientName == resource.data.recipientName
+                    && request.resource.data.recipientWish == resource.data.recipientWish)))));
+        allow delete: if managerCommit(id) && resource.data.state == 'draft'
+          && !rootAfter(id).people.keys().hasAny([resource.data.personId]);
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

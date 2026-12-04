@@ -10,7 +10,7 @@
   <noscript><p class="banner warning">Ative o JavaScript para usar o gerenciador.</p></noscript>
   <div class="grid">
     <div>
-      <section class="card" aria-labelledby="settingsTitle"><div class="card-title"><h2 id="settingsTitle">O evento</h2></div><p class="banner" id="createHint">Seu evento será salvo no Firebase. Depois de criar, guarde o link privado para voltar a gerenciá-lo.</p><p class="banner warning" id="lockNote" hidden>Lista fechada. Os detalhes e os pares ficam preservados. Você pode reenviar convites ou substituir códigos.</p>
+      <section class="card" aria-labelledby="settingsTitle"><div class="card-title"><h2 id="settingsTitle">O evento</h2></div><p class="banner" id="createHint">Seu evento será salvo no Firebase. Depois de criar, guarde o link privado para voltar a gerenciá-lo.</p><p class="banner warning" id="lockNote" hidden>O primeiro convite confirmou este grupo. Os participantes podem revelar uma única vez e voltar pelo mesmo link. Você pode reenviar convites ou substituir links.</p>
         <form class="form" id="eventForm"><fieldset id="eventFields" class="form">
           <div class="field"><label for="eventName">Nome do amigo secreto</label><input id="eventName" name="eventName" maxlength="80" placeholder="Ex.: Amigo secreto da família" required autocomplete="off"></div>
           <div class="field"><label for="minimum">Valor mínimo do presente (R$)</label><input id="minimum" name="minimum" type="number" value="75" min="0" max="1000000" step="0.01" inputmode="decimal" required></div>
@@ -26,11 +26,11 @@
     <div id="dashboard" hidden>
       <section class="card" aria-labelledby="peopleTitle"><div class="card-title"><h2 id="peopleTitle">Participantes</h2><span class="hint" id="peopleCount">0 / 100</span></div>
         <form id="personForm" class="people-form"><fieldset id="personFields" class="form"><div class="pair"><div class="field"><label for="personName">Nome e sobrenome</label><input id="personName" maxlength="50" required placeholder="Nome do participante" autocomplete="off"></div><div class="field"><label for="personPhone">WhatsApp com DDD</label><input id="personPhone" type="tel" maxlength="30" required placeholder="(88) 99999-9999" inputmode="tel" autocomplete="off"></div></div><div class="field"><label for="personWish">Dica de presente <span class="optional">(opcional)</span></label><input id="personWish" maxlength="160" placeholder="Ex.: perfume floral ou chocolate" autocomplete="off"></div><div class="actions end" style="margin-top:0"><button class="text-btn" id="cancelEdit" type="button" hidden>Cancelar edição</button><button class="btn primary" id="personSubmit" type="submit">Cadastrar participante</button></div></fieldset></form>
-        <div class="empty" id="emptyPeople"><strong>A turma começa com o primeiro nome.</strong>Cadastre pelo menos duas pessoas para fazer o sorteio.</div><div class="people-list" id="peopleList" aria-label="Participantes cadastrados"></div>
+        <div class="empty" id="emptyPeople"><strong>A turma começa com o primeiro nome.</strong>Cadastre duas ou mais pessoas. Cada uma terá seu próprio link de convite.</div><div class="people-list" id="peopleList" aria-label="Participantes cadastrados"></div><p class="banner" id="sharingHint">Cadastre todos os participantes antes de compartilhar. Com pelo menos duas pessoas, o primeiro convite confirma o grupo automaticamente.</p><div class="people-form" id="personalLinkBox" hidden><div class="field"><label for="lastPersonalLink" id="lastPersonalLinkLabel">Link individual</label><input id="lastPersonalLink" type="url" readonly spellcheck="false" autocomplete="off"></div><p class="hint">Envie este link somente para a pessoa indicada.</p></div>
         <a class="btn primary wide" id="whatsappFallback" href="https://wa.me/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>Abrir convite no WhatsApp</a>
-        <p class="hint">“Convite” abre o WhatsApp do número cadastrado com o código e o link. Você confirma o envio no WhatsApp.</p>
+        <p class="hint">“WhatsApp” abre o número cadastrado com o link pessoal. O convidado só precisa tocar no link, sem copiar ou digitar códigos.</p>
         <div class="divider"></div><details><summary>Evitar combinações no sorteio</summary><form id="ruleForm" class="rules-form"><fieldset id="rulesFields"><div class="pair"><div class="field"><label for="ruleFrom">Quem não pode tirar</label><select id="ruleFrom" required><option value="">Selecione</option></select></div><div class="field"><label for="ruleTo">Esta pessoa</label><select id="ruleTo" required><option value="">Selecione</option></select></div></div><label class="check"><input id="mutualRule" type="checkbox" checked>Evitar nos dois sentidos</label><div class="actions end"><button type="submit" class="btn">Adicionar regra</button></div></fieldset></form><div class="rules-list" id="rulesList"></div></details>
-        <div class="divider"></div><div class="progress-label"><span>Resultados revelados</span><strong id="revealedCount">0 de 0</strong></div><div class="progress-track" id="progress" role="progressbar" aria-label="Resultados revelados" aria-valuenow="0" aria-valuemin="0" aria-valuemax="0"><div class="progress-fill" id="progressFill"></div></div><div class="actions"><button class="btn primary wide" id="releaseButton" type="button">Fechar lista e liberar sorteio</button></div><p class="secure-note">Cada pessoa dá e recebe um presente, sem tirar o próprio nome. O gerenciador fará o sorteio ao fechar a lista e salvará todos os resultados juntos no Firestore.</p><div class="actions end"><button class="text-btn" id="refreshButton" type="button">Atualizar acompanhamento</button></div>
+        <div class="divider"></div><div class="progress-label"><span>Resultados revelados</span><strong id="revealedCount">0 de 0</strong></div><div class="progress-track" id="progress" role="progressbar" aria-label="Resultados revelados" aria-valuenow="0" aria-valuemin="0" aria-valuemax="0"><div class="progress-fill" id="progressFill"></div></div><p class="secure-note">A partir de duas pessoas você já pode compartilhar os convites. O primeiro link compartilhado confirma a lista e salva os pares no Firestore. Cadastre todos antes de compartilhar. Cada participante revela uma vez e consulta sempre o mesmo resultado.</p><div class="actions end"><button class="text-btn" id="refreshButton" type="button">Atualizar acompanhamento</button></div>
       </section>
       <section class="card"><details><summary>Atividades registradas no Firebase</summary><ul class="log" id="auditList"></ul><p class="hint" style="margin-top:12px">Mostrando as 25 atividades mais recentes. “Convite preparado” registra o clique no convite; você confirma o envio no WhatsApp.</p></details></section>
     </div>
@@ -142,7 +142,7 @@ function makeTicket(root,person,state='draft'){
 }
 const watchedTickets=new Map();
 async function adminView(root,key,force=false){
-  const people=Object.values(root.people);
+  const people=Object.values(root.people).sort((a,b)=>(iso(a.addedAt)||'').localeCompare(iso(b.addedAt)||'')||a.id.localeCompare(b.id));
   const reads=await Promise.all(people.map(async p=>{
     if(root.status!=='open')return null;
     const path=root.eventId+':'+p.ticketKey;if(!force&&watchedTickets.has(path))return watchedTickets.get(path);
@@ -179,9 +179,16 @@ async function createDirect(input){
   batch.set(ref,root);batch.set(doc(db,COLLECTION_OWNERS,id),{eventId:id,adminKey:key,createdAt:serverTimestamp()});batch.set(eventRef(id),publicData(root));
   await batch.commit();const fresh=await getDocFromServer(ref);return{adminKey:key,event:await adminView(fresh.data(),key)};
 }
+async function confirmedAdminRoot(ref,minimumRevision=0){
+  // A leitura transacional consulta o servidor e não reutiliza a visão de um
+  // listener que ainda pode estar exibindo a revisão anterior do cadastro.
+  const snapshot=await runTransaction(db,tx=>tx.get(ref));
+  if(!snapshot.exists()||snapshot.data().revision<minimumRevision)fault('unavailable','Não foi possível confirmar a atualização. Atualize o gerenciador e tente novamente.');
+  return snapshot;
+}
 async function managerMutation(action,input){
   const key=requireKey(input.adminKey),id=requireEventId(input.eventId),ref=adminRef(key);
-  await runTransaction(db,async tx=>{
+  const expectedRevision=await runTransaction(db,async tx=>{
     const snapshot=await tx.get(ref);if(!snapshot.exists()||snapshot.data().eventId!==id)fault('permission-denied','Link privado do gerenciador inválido.');
     const root=snapshot.data(),changes=[];let publicChanged=false;
     const draft=()=>{if(root.status!=='draft')fault('failed-precondition','A lista foi fechada. Crie outro evento para um novo sorteio.');};
@@ -222,15 +229,16 @@ async function managerMutation(action,input){
     }
     tx.set(ref,root);if(publicChanged)tx.set(eventRef(id),publicData(root));
     for(const change of changes){if(change.type==='delete')tx.delete(change.ref);else if(change.type==='update')tx.update(change.ref,change.data);else tx.set(change.ref,change.data);}
+    return root.revision;
   });
-  const fresh=await getDocFromServer(ref);return adminView(fresh.data(),key);
+  const fresh=await confirmedAdminRoot(ref,expectedRevision);return adminView(fresh.data(),key);
 }
 async function directApi(action,input={}){
   try{
     if(action==='createEvent')return await createDirect(input);
     const id=requireEventId(input.eventId);
     if(action==='getPublic'){const snapshot=await getDocFromServer(eventRef(id));if(!snapshot.exists())fault('not-found','Evento não encontrado. Confira o link do convite.');return publicView(snapshot.data());}
-    if(action==='getAdmin'){const snapshot=await getDocFromServer(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');return adminView(snapshot.data(),input.adminKey,true);}
+    if(action==='getAdmin'){const snapshot=await confirmedAdminRoot(adminRef(input.adminKey));if(!snapshot.exists()||snapshot.data().eventId!==id)fault('not-found','Evento não encontrado nesta versão. Abra o link privado completo ou crie um novo evento.');return adminView(snapshot.data(),input.adminKey,true);}
     if(action==='enter'||action==='reveal'){
       const key=await ticketId(id,input.code),ref=ticketRef(id,key);
       if(action==='enter'){
@@ -266,25 +274,32 @@ async function directApi(action,input={}){
 
 const ACCESS_KEY='entre-amigos.firestore-acesso-v2',PENDING_KEY='entre-amigos.firestore-criacao-v2';
 let event=null,adminKey='',busy=false,editingId=null,settingsDirty=false,stopWatching=null,waitingView=null;
-function watch(){if(stopWatching)stopWatching();stopWatching=observeAdmin(adminKey,view=>{if(!event||view.id!==event.id)return;if(busy){waitingView=view;return;}event=view;render();status('Sincronizado com o Firestore.');},error=>status(errorMessage(error),true));}
+function watch(){if(stopWatching)stopWatching();stopWatching=observeAdmin(adminKey,view=>{if(!event||view.id!==event.id||view.revision<event.revision)return;if(busy){waitingView=view;return;}event=view;render();status('Sincronizado com o Firestore.');},error=>status(errorMessage(error),true));}
 function getSettings(){return{name:$('eventName').value.trim(),minCents:Math.round(Number($('minimum').value)*100),date:$('eventDate').value,time:$('eventTime').value,location:$('eventLocation').value.trim(),notes:$('eventNotes').value.trim(),participantUrl:$('participantUrl').value.trim()};}
 function fillSettings(){if(!event||settingsDirty)return;const s=event.settings;$('eventName').value=s.name;$('minimum').value=(s.minCents/100).toFixed(2);$('eventDate').value=s.date;$('eventTime').value=s.time;$('eventLocation').value=s.location;$('eventNotes').value=s.notes;$('participantUrl').value=s.participantUrl;}
 function manageLink(){const url=new URL(location.href);url.hash=new URLSearchParams({evento:event.id,chave:adminKey}).toString();return url.href;}
 function saveAccess(){const value={eventId:event.id,adminKey};location.hash=new URLSearchParams({evento:event.id,chave:adminKey}).toString();putLocal(ACCESS_KEY,value);$('privateLink').value=manageLink();}
-function applyLocks(){const locked=!!event&&event.status!=='draft';$('eventFields').disabled=busy||locked;$('personFields').disabled=busy||locked;$('rulesFields').disabled=busy||locked||!event||event.people.length<2;$('releaseButton').disabled=busy||locked||!event||event.people.length<2;$('releaseButton').textContent=locked?'Sorteio liberado':'Fechar lista e liberar sorteio';$('settingsSubmit').disabled=busy||locked;if(!busy){$('settingsSubmit').textContent=event?'Salvar detalhes':'Criar amigo secreto';$('personSubmit').textContent=editingId?'Salvar alteração':'Cadastrar participante';}$('lockNote').hidden=!locked;$('createHint').hidden=!!event;}
+function applyLocks(){
+  const locked=!!event&&event.status!=='draft';$('eventFields').disabled=busy||locked;$('personFields').disabled=busy||locked;
+  $('rulesFields').disabled=busy||locked||!event||event.people.length<2;$('settingsSubmit').disabled=busy||locked;
+  for(const control of document.querySelectorAll('[data-share-link]'))control.disabled=busy||!event||event.people.length<2;
+  if(!busy){$('settingsSubmit').textContent=event?'Salvar detalhes':'Criar amigo secreto';$('personSubmit').textContent=editingId?'Salvar alteração':'Cadastrar participante';}
+  $('lockNote').hidden=!locked;$('createHint').hidden=!!event;$('sharingHint').hidden=locked;
+}
+
 async function task(button,operation){if(busy)return;busy=true;applyLocks();const previous=button?button.textContent:'';if(button){button.disabled=true;button.textContent='Salvando…';}try{await operation();status('Atualizado no Firebase às '+new Date().toLocaleTimeString('pt-BR'));}catch(error){status('Não foi possível salvar',true);toast(errorMessage(error),true);}finally{busy=false;if(waitingView&&event&&waitingView.id===event.id&&waitingView.revision>=event.revision){event=waitingView;waitingView=null;render();}if(button){button.textContent=previous;button.disabled=false;}applyLocks();}}
 function button(label,action,cls=''){const node=el('button','btn small '+cls,label);node.type='button';node.addEventListener('click',action);return node;}
 function cancelEdit(){$('personForm').reset();editingId=null;$('personSubmit').textContent='Cadastrar participante';$('cancelEdit').hidden=true;}
 function render(){
-  const exists=!!event;$('dashboard').hidden=!exists;$('recoveryCard').hidden=!exists;$('newEvent').hidden=!exists;$('mainTitle').textContent=exists?event.settings.name:'Organize uma boa surpresa.';$('stageBadge').textContent=exists?(event.status==='open'?'Sorteio liberado':'Em preparação'):'Sem login e sem cadastro';$('settingsSubmit').textContent=exists?'Salvar detalhes':'Criar amigo secreto';
-  if(!exists){applyLocks();return;}
+  const exists=!!event;$('dashboard').hidden=!exists;$('recoveryCard').hidden=!exists;$('newEvent').hidden=!exists;$('mainTitle').textContent=exists?event.settings.name:'Organize uma boa surpresa.';$('stageBadge').textContent=exists?(event.status==='open'?'Sorteio disponível':event.people.length>=2?'Pronto para compartilhar':'Cadastre pelo menos 2 pessoas'):'Sem login e sem cadastro';$('settingsSubmit').textContent=exists?'Salvar detalhes':'Criar amigo secreto';
+  if(!exists){$('personalLinkBox').hidden=true;$('whatsappFallback').hidden=true;applyLocks();return;}
   fillSettings();$('privateLink').value=manageLink();$('peopleCount').textContent=event.people.length+' / 100';$('emptyPeople').hidden=event.people.length>0;$('peopleList').replaceChildren();
   for(const person of event.people){
     const card=el('div','person'),top=el('div','person-top'),info=el('div');info.append(el('div','person-name',person.name),el('div','person-meta','WhatsApp: +'+person.phone));if(person.wish)info.append(el('div','person-meta','Dica: '+person.wish));
-    top.append(info,el('span','person-status'+(person.revealedAt?' done':''),person.revealedAt?'Já revelou':person.invitationOpenedAt?'Convite preparado':'Aguardando convite'));card.append(top,el('div','person-code',person.code));
-    const actions=el('div','person-actions');actions.append(button('Convite · WhatsApp',()=>invite(person),'primary'));
+    top.append(info,el('span','person-status'+(person.revealedAt?' done':''),person.revealedAt?'Já revelou':person.invitationOpenedAt?'Convite preparado':'Aguardando convite'));card.append(top,el('div','person-meta','Link individual criado. A pessoa não precisa digitar código.'));
+    const actions=el('div','person-actions');const whatsapp=button('WhatsApp',()=>invite(person),'primary'),copy=button('Copiar link',()=>copyInvitation(person));whatsapp.dataset.shareLink='';copy.dataset.shareLink='';actions.append(whatsapp,copy);
     if(event.status==='draft')actions.append(button('Editar',()=>{editingId=person.id;$('personName').value=person.name;$('personPhone').value=person.phone;$('personWish').value=person.wish;$('personSubmit').textContent='Salvar alteração';$('cancelEdit').hidden=false;$('personName').focus();}),button('Remover',()=>{if(!confirm('Remover '+person.name+' da lista? As regras que incluem essa pessoa também serão removidas.'))return;task(null,async()=>{event=await adminApi('removeParticipant',{personId:person.id});cancelEdit();render();});},'danger'));
-    actions.append(button('Trocar código',()=>{if(!confirm('O código atual de '+person.name+' deixará de funcionar. O resultado do sorteio continuará o mesmo. Gerar outro código?'))return;task(null,async()=>{event=await adminApi('rotateCode',{personId:person.id});render();toast('Código substituído. Envie um novo convite.');});}));card.append(actions);$('peopleList').append(card);
+    actions.append(button('Trocar link',()=>{if(!confirm('O link atual de '+person.name+' deixará de funcionar. O resultado do sorteio continuará o mesmo. Gerar outro link?'))return;task(null,async()=>{event=await adminApi('rotateCode',{personId:person.id});$('personalLinkBox').hidden=true;$('whatsappFallback').hidden=true;render();toast('Link substituído. Envie um novo convite.');});}));card.append(actions);$('peopleList').append(card);
   }
   const revealed=event.people.filter(p=>p.revealedAt).length;$('revealedCount').textContent=revealed+' de '+event.people.length;$('progressFill').style.width=(event.people.length?revealed/event.people.length*100:0)+'%';$('progress').setAttribute('aria-valuenow',String(revealed));$('progress').setAttribute('aria-valuemax',String(event.people.length));
   for(const select of [$('ruleFrom'),$('ruleTo')]){const old=select.value;select.replaceChildren(new Option('Selecione',''));event.people.forEach(p=>select.add(new Option(p.name,p.id)));if(event.people.some(p=>p.id===old))select.value=old;}
@@ -292,22 +307,53 @@ function render(){
     const from=event.people.find(p=>p.id===pair[0]),to=event.people.find(p=>p.id===pair[1]),row=el('div','rule-row');row.append(el('span','',from.name+' não tira '+to.name));
     if(event.status==='draft')row.append(button('Remover',()=>task(null,async()=>{event=await adminApi('saveRestrictions',{restrictions:event.restrictions.filter((_,i)=>i!==index)});render();})));$('rulesList').append(row);
   }
-  const labels={evento_criado:'Evento criado',detalhes_atualizados:'Detalhes atualizados',participante_cadastrado:'Participante cadastrado',participante_atualizado:'Participante atualizado',participante_removido:'Participante removido',codigo_substituido:'Código substituído',convite_preparado_whatsapp:'Convite preparado para WhatsApp',regras_atualizadas:'Regras atualizadas',sorteio_liberado:'Sorteio liberado',resultado_revelado:'Resultado revelado'};
+  const labels={evento_criado:'Evento criado',detalhes_atualizados:'Detalhes atualizados',participante_cadastrado:'Participante cadastrado',participante_atualizado:'Participante atualizado',participante_removido:'Participante removido',codigo_substituido:'Link pessoal substituído',convite_preparado_whatsapp:'Convite individual preparado',regras_atualizadas:'Regras atualizadas',sorteio_liberado:'Sorteio liberado',resultado_revelado:'Resultado revelado'};
   $('auditList').replaceChildren();for(const record of [...event.audit].reverse().slice(0,25)){const item=el('li'),person=event.people.find(p=>p.id===record.personId);item.append(el('strong','',(labels[record.action]||record.action)+(person?' · '+person.name:'')),document.createTextNode(timeLabel(record.at)));$('auditList').append(item);}
   applyLocks();
 }
 function adminApi(action,payload={}){return api(action,{eventId:event.id,adminKey,...payload});}
-function participantLink(){const url=new URL(event.settings.participantUrl);url.searchParams.set('evento',event.id);return url.href;}
-function invitationMessage(person){const s=event.settings,lines=['🎁 '+s.name,'','Olá, '+person.name+'! Você está no nosso amigo secreto.','','Abra o link para descobrir quem você vai presentear:',participantLink(),'','🔑 Seu código pessoal: '+person.code,'','💰 Valor mínimo do presente: '+money(s.minCents)];if(s.date)lines.push('📅 Dia da troca: '+dateLabel(s.date)+(s.time?' às '+s.time:''));if(s.location)lines.push('📍 Local: '+s.location);if(s.notes)lines.push('📝 Combinados: '+s.notes);lines.push('','Use somente o seu código e guarde o resultado em segredo.');if(event.status==='draft')lines.push('O sorteio será disponibilizado quando o organizador liberar.');return lines.join('\n');}
-async function invite(person){
+function participantLink(person){
+  const url=new URL(event.settings.participantUrl);url.searchParams.set('evento',event.id);
+  // A credencial individual fica no fragmento, não nos parâmetros enviados ao GitHub.
+  url.hash=new URLSearchParams({convite:person.code.replace(/-/g,'')}).toString();return url.href;
+}
+function invitationMessage(person){
+  const s=event.settings,lines=['🎁 '+s.name,'','Olá, '+person.name+'! Você está no nosso amigo secreto.','','Toque no seu link pessoal para descobrir quem você vai presentear:',participantLink(person),'','💰 Valor mínimo do presente: '+money(s.minCents)];
+  if(s.date)lines.push('📅 Dia da troca: '+dateLabel(s.date)+(s.time?' às '+s.time:''));if(s.location)lines.push('📍 Local: '+s.location);if(s.notes)lines.push('📝 Combinados: '+s.notes);
+  lines.push('','Seu link é pessoal. Guarde para consultar o mesmo resultado depois.');return lines.join('\n');
+}
+async function prepareInvitation(personId){
+  event=await adminApi('getAdmin');
+  if(event.people.length<2)fault('failed-precondition','Cadastre pelo menos duas pessoas antes de compartilhar os convites.');
+  if(event.status==='draft'){
+    if(settingsDirty){event=await adminApi('saveSettings',{settings:getSettings()});settingsDirty=false;}
+    try{event=await adminApi('openDraw');}
+    catch(error){const fresh=await adminApi('getAdmin');if(fresh.status!=='open')throw error;event=fresh;}
+    cancelEdit();
+  }
+  event=await adminApi('recordInvitation',{personId});render();
+  const person=event.people.find(p=>p.id===personId);if(!person)fault('not-found','Participante não encontrado.');return person;
+}
+async function copyInvitation(person){
   if(busy)return;
-  const url='https://wa.me/'+person.phone+'?text='+encodeURIComponent(invitationMessage(person));
-  const popup=window.open('about:blank','_blank');if(popup)popup.opener=null;
   await task(null,async()=>{
-    try{event=await adminApi('recordInvitation',{personId:person.id});render();if(popup)popup.location.replace(url);else{$('whatsappFallback').href=url;$('whatsappFallback').hidden=false;toast('Seu navegador bloqueou a aba. Toque em “Abrir convite no WhatsApp”.');}}
-    catch(error){if(popup)popup.close();throw error;}
+    const current=await prepareInvitation(person.id),url=participantLink(current);
+    $('lastPersonalLinkLabel').textContent='Link pessoal de '+current.name;$('lastPersonalLink').value=url;
+    if(await copyText(url)){ $('personalLinkBox').hidden=true;toast('Link pessoal de '+current.name+' copiado.'); }
+    else{$('personalLinkBox').hidden=false;$('lastPersonalLink').focus();$('lastPersonalLink').select();toast('Selecione e copie o link pessoal exibido abaixo.');}
   });
 }
+async function invite(person){
+  if(busy)return;
+  const popup=window.open('about:blank','_blank');if(popup)popup.opener=null;
+  await task(null,async()=>{
+    try{
+      const current=await prepareInvitation(person.id),url='https://wa.me/'+current.phone+'?text='+encodeURIComponent(invitationMessage(current));
+      if(popup)popup.location.replace(url);else{$('whatsappFallback').href=url;$('whatsappFallback').hidden=false;toast('Seu navegador bloqueou a aba. Toque em “Abrir convite no WhatsApp”.');}
+    }catch(error){if(popup)popup.close();throw error;}
+  });
+}
+
 $('eventForm').addEventListener('input',()=>{settingsDirty=true;});
 $('eventForm').addEventListener('submit',e=>{e.preventDefault();if(!$('eventForm').reportValidity())return;task($('settingsSubmit'),async()=>{
   if(event)event=await adminApi('saveSettings',{settings:getSettings()});else{let creationKey=getLocal(PENDING_KEY);if(typeof creationKey!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(creationKey)){creationKey=randomKey();putLocal(PENDING_KEY,creationKey);}const result=await api('createEvent',{settings:getSettings(),creationKey});event=result.event;adminKey=result.adminKey;removeLocal(PENDING_KEY);saveAccess();watch();}
@@ -316,7 +362,6 @@ $('eventForm').addEventListener('submit',e=>{e.preventDefault();if(!$('eventForm
 $('personForm').addEventListener('submit',e=>{e.preventDefault();if(!event||!$('personForm').reportValidity())return;const person={name:$('personName').value,phone:$('personPhone').value,wish:$('personWish').value};task($('personSubmit'),async()=>{event=await adminApi(editingId?'editParticipant':'addParticipant',{personId:editingId,person});cancelEdit();render();toast('Participante salvo no Firebase.');});});
 $('cancelEdit').addEventListener('click',cancelEdit);
 $('ruleForm').addEventListener('submit',e=>{e.preventDefault();if(!event)return;const from=$('ruleFrom').value,to=$('ruleTo').value;if(!from||!to)return;if(from===to){toast('Ninguém tira o próprio nome. Essa regra já está garantida.',true);return;}const restrictions=event.restrictions.map(p=>[...p]),extra=[[from,to]];if($('mutualRule').checked)extra.push([to,from]);for(const pair of extra)if(!restrictions.some(p=>p[0]===pair[0]&&p[1]===pair[1]))restrictions.push(pair);task(null,async()=>{event=await adminApi('saveRestrictions',{restrictions});render();});});
-$('releaseButton').addEventListener('click',()=>{if(!event||!confirm('Fechar a lista e liberar o sorteio? Depois disso os participantes e os pares não poderão ser alterados. Cada código revelará sempre o mesmo resultado.'))return;task($('releaseButton'),async()=>{event=await adminApi('openDraw');cancelEdit();render();toast('Sorteio liberado e registrado no Firebase.');});});
 $('copyPrivateLink').addEventListener('click',async()=>{if(await copyText(manageLink()))toast('Link privado copiado. Guarde com você.');else{$('privateLink').select();toast('Selecione e copie o link manualmente.',true);}});
 $('refreshButton').addEventListener('click',()=>task($('refreshButton'),async()=>{event=await adminApi('getAdmin');render();}));
 $('newEvent').addEventListener('click',()=>{if(busy||!confirm('O evento atual continuará salvo no Firebase. Guarde seu link privado antes de criar outro. Começar um novo evento?'))return;if(stopWatching){stopWatching();stopWatching=null;}waitingView=null;$('bootError').hidden=true;event=null;adminKey='';settingsDirty=false;editingId=null;removeLocal(ACCESS_KEY);removeLocal(PENDING_KEY);history.replaceState(null,'',location.pathname+location.search);$('eventForm').reset();$('participantUrl').value=new URL('participante.html',location.href).href;cancelEdit();render();status('Pronto para criar outro evento.');});
@@ -333,3 +378,4 @@ window.addEventListener('pagehide',()=>{if(stopWatching)stopWatching();});
 window.addEventListener('pageshow',e=>{if(e.persisted&&event)watch();});
 
 </script></body></html>
+
